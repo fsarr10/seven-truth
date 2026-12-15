@@ -46,7 +46,7 @@ export async function runSeed(): Promise<{ adminCreated: boolean; adminEmail: st
         .insert(schema.users)
         .values({
           email: adminEmailRaw,
-          name: 'Fondateur Seven Truth',
+          name: 'Falilou Sarr',
           passwordHash,
           role: 'admin',
           active: true,
