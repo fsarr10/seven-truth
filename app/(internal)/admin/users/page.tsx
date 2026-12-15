@@ -20,24 +20,23 @@ export default async function AdminUsersPage() {
 
   return (
     <div className="space-y-8">
-      <header
-        className="pb-5 border-b flex flex-col sm:flex-row sm:items-end justify-between gap-4"
-        style={{ borderColor: 'var(--color-border-strong)' }}
-      >
+      <header className="pb-6 border-b border-ink flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl md:text-4xl leading-none">
-            Comptes & permissions
-          </h1>
-          <p className="text-sm mt-2" style={{ color: 'var(--color-ink-muted)' }}>
-            Création par invitation email uniquement. La désactivation révoque immédiatement les sessions actives.
+          <p className="font-mono-num text-xs text-neutral-500">
+            ADMINISTRATION · ACCÈS & RÔLES
           </p>
+          <h1 className="font-display text-2xl md:text-3xl leading-none mt-1">
+            COMPTES DE L’ÉQUIPE
+          </h1>
         </div>
-        <span className="st-badge font-mono-num">{usersList.length} compte(s)</span>
+        <span className="st-badge">{usersList.length} compte(s)</span>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-4 st-panel-ink p-5">
-          <h2 className="font-display text-xl mb-3">Inviter un membre</h2>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <section className="lg:col-span-4 border border-ink bg-paper p-5">
+          <h2 className="font-display text-xl mb-4 pb-2 border-b border-ink">
+            INVITER UN MEMBRE
+          </h2>
           <ActionForm action={inviteUserAction} className="space-y-3">
             <div>
               <label htmlFor="inv-name" className="st-label">
@@ -80,41 +79,44 @@ export default async function AdminUsersPage() {
               </select>
             </div>
 
-            <button type="submit" className="st-btn-primary w-full">
+            <button type="submit" className="st-btn-accent w-full">
               Créer et envoyer l’invitation
             </button>
           </ActionForm>
         </section>
 
-        <section className="lg:col-span-8 st-panel-ink p-5 overflow-x-auto">
-          <h2 className="font-display text-xl mb-3">Équipe enregistrée</h2>
-          <table className="st-table">
-            <thead>
-              <tr>
-                <th>Membre</th>
-                <th>Rôle</th>
-                <th>Statut</th>
-                <th>Créé le</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {usersList.map((u) => {
-                const isSelf = u.id === user.id;
-                return (
-                  <tr key={u.id}>
-                    <td>
-                      <div className="font-medium">
-                        {u.name} {isSelf && <span className="st-badge ml-1">Vous</span>}
-                      </div>
-                      <div
-                        className="font-mono-num text-xs"
-                        style={{ color: 'var(--color-ink-muted)' }}
-                      >
+        <section className="lg:col-span-8 space-y-4">
+          {/* Mobile Card List (< 768px) */}
+          <div className="md:hidden space-y-3">
+            {usersList.map((u) => {
+              const isSelf = u.id === user.id;
+              return (
+                <article
+                  key={u.id}
+                  className="border border-ink bg-paper p-4 space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="font-semibold block">
+                        {u.name} {isSelf && '(Vous)'}
+                      </span>
+                      <span className="font-mono-num text-xs text-neutral-500">
                         {u.email}
-                      </div>
-                    </td>
-                    <td>
+                      </span>
+                    </div>
+                    <span
+                      className={
+                        u.active
+                          ? 'st-badge st-badge-positive'
+                          : 'st-badge st-badge-accent'
+                      }
+                    >
+                      {u.active ? 'Actif' : 'Désactivé'}
+                    </span>
+                  </div>
+
+                  {!isSelf && (
+                    <div className="pt-2 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-2">
                       <ActionForm
                         action={changeUserRoleAction}
                         resetOnSuccess={false}
@@ -124,9 +126,8 @@ export default async function AdminUsersPage() {
                         <select
                           name="role"
                           defaultValue={u.role}
-                          disabled={isSelf}
                           aria-label={`Rôle de ${u.name}`}
-                          className="st-select text-xs py-1 w-40"
+                          className="st-select text-xs py-1 min-h-0 h-8 w-40"
                         >
                           {ROLES.map((r) => (
                             <option key={r} value={r}>
@@ -134,54 +135,143 @@ export default async function AdminUsersPage() {
                             </option>
                           ))}
                         </select>
-                        {!isSelf && (
-                          <button type="submit" className="st-btn-secondary text-xs py-1 px-2">
-                            OK
-                          </button>
-                        )}
+                        <button
+                          type="submit"
+                          className="st-btn-secondary text-xs py-1 px-2 min-h-0 h-8"
+                        >
+                          OK
+                        </button>
                       </ActionForm>
-                    </td>
-                    <td>
-                      <span
-                        className={
-                          u.active
-                            ? 'st-badge st-badge-positive'
-                            : 'st-badge st-badge-accent'
-                        }
+
+                      <ActionForm
+                        action={toggleUserActiveAction}
+                        resetOnSuccess={false}
                       >
-                        {u.active ? 'Actif' : 'Désactivé'}
-                      </span>
-                    </td>
-                    <td className="font-mono-num text-xs whitespace-nowrap">
-                      {formatDakarDateTime(u.createdAt)}
-                    </td>
-                    <td>
-                      {!isSelf && (
-                        <ActionForm action={toggleUserActiveAction} resetOnSuccess={false}>
+                        <input type="hidden" name="userId" value={u.id} />
+                        <input
+                          type="hidden"
+                          name="active"
+                          value={u.active ? 'false' : 'true'}
+                        />
+                        <button
+                          type="submit"
+                          className={
+                            u.active
+                              ? 'st-btn-accent text-xs py-1 px-2.5 min-h-0 h-8'
+                              : 'st-btn-secondary text-xs py-1 px-2.5 min-h-0 h-8'
+                          }
+                        >
+                          {u.active ? 'Désactiver' : 'Réactiver'}
+                        </button>
+                      </ActionForm>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table (>= 768px) */}
+          <div className="hidden md:block border border-ink bg-paper overflow-x-auto">
+            <table className="st-table">
+              <thead>
+                <tr>
+                  <th>Membre</th>
+                  <th>Rôle</th>
+                  <th>Statut</th>
+                  <th>Créé le</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {usersList.map((u) => {
+                  const isSelf = u.id === user.id;
+                  return (
+                    <tr key={u.id}>
+                      <td>
+                        <div className="font-medium">
+                          {u.name}{' '}
+                          {isSelf && <span className="st-badge ml-1">Vous</span>}
+                        </div>
+                        <div className="font-mono-num text-xs text-neutral-500">
+                          {u.email}
+                        </div>
+                      </td>
+                      <td>
+                        <ActionForm
+                          action={changeUserRoleAction}
+                          resetOnSuccess={false}
+                          className="flex items-center gap-1.5"
+                        >
                           <input type="hidden" name="userId" value={u.id} />
-                          <input
-                            type="hidden"
-                            name="active"
-                            value={u.active ? 'false' : 'true'}
-                          />
-                          <button
-                            type="submit"
-                            className={
-                              u.active
-                                ? 'st-btn-accent text-xs py-1 px-2.5'
-                                : 'st-btn-secondary text-xs py-1 px-2.5'
-                            }
+                          <select
+                            name="role"
+                            defaultValue={u.role}
+                            disabled={isSelf}
+                            aria-label={`Rôle de ${u.name}`}
+                            className="st-select text-xs py-1 min-h-0 h-9 w-44"
                           >
-                            {u.active ? 'Désactiver' : 'Réactiver'}
-                          </button>
+                            {ROLES.map((r) => (
+                              <option key={r} value={r}>
+                                {ROLE_LABELS[r]}
+                              </option>
+                            ))}
+                          </select>
+                          {!isSelf && (
+                            <button
+                              type="submit"
+                              className="st-btn-secondary text-xs py-1 px-2.5 min-h-0 h-9"
+                            >
+                              OK
+                            </button>
+                          )}
                         </ActionForm>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td>
+                        <span
+                          className={
+                            u.active
+                              ? 'st-badge st-badge-positive'
+                              : 'st-badge st-badge-accent'
+                          }
+                        >
+                          {u.active ? 'Actif' : 'Désactivé'}
+                        </span>
+                      </td>
+                      <td className="font-mono-num text-xs whitespace-nowrap">
+                        {formatDakarDateTime(u.createdAt)}
+                      </td>
+                      <td>
+                        {!isSelf && (
+                          <ActionForm
+                            action={toggleUserActiveAction}
+                            resetOnSuccess={false}
+                          >
+                            <input type="hidden" name="userId" value={u.id} />
+                            <input
+                              type="hidden"
+                              name="active"
+                              value={u.active ? 'false' : 'true'}
+                            />
+                            <button
+                              type="submit"
+                              className={
+                                u.active
+                                  ? 'st-btn-accent text-xs py-1 px-3 min-h-0 h-9'
+                                  : 'st-btn-secondary text-xs py-1 px-3 min-h-0 h-9'
+                              }
+                            >
+                              {u.active ? 'Désactiver' : 'Réactiver'}
+                            </button>
+                          </ActionForm>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
     </div>

@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { AlertTriangle, ShieldAlert } from 'lucide-react';
 import { requirePageUser } from '@/lib/auth/session';
 import { can } from '@/lib/permissions';
 import { ForbiddenView } from '@/components/ForbiddenView';
@@ -37,217 +36,198 @@ export default async function AdminDashboardPage() {
     (acc, r) => acc + r.completedSessionsCount,
     0
   );
-  const avgOccupancy =
-    occupancy.length > 0
-      ? Math.round(
-          (occupancy.reduce((a, r) => a + r.occupancyPercent, 0) /
-            occupancy.length) *
-            10
-        ) / 10
-      : 0;
 
   return (
     <div className="space-y-8" data-testid="admin-dashboard">
-      <header
-        className="pb-5 border-b flex flex-col lg:flex-row lg:items-end justify-between gap-4"
-        style={{ borderColor: 'var(--color-border-strong)' }}
-      >
-        <div>
-          <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-ink-muted)' }}>
-            Console d’administration — {finance.period.label}
+      {/* Masthead with ONE single primary action */}
+      <header className="pb-6 border-b border-ink flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1">
+          <p className="font-mono-num text-xs text-neutral-500">
+            ADMINISTRATION · {finance.period.label.toUpperCase()}
           </p>
-          <h1 className="font-display text-3xl md:text-4xl leading-none">
-            Pilotage Seven Truth
+          <h1 className="font-display text-2xl md:text-3xl pt-0.5">
+            PILOTAGE SEVEN TRUTH
           </h1>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Link href="/finance" className="st-btn-primary text-xs no-underline">
-            Saisir une transaction
-          </Link>
-          <Link href="/reservations" className="st-btn-secondary text-xs no-underline">
-            Nouvelle réservation
-          </Link>
-          <Link href="/admin/users" className="st-btn-secondary text-xs no-underline">
-            Comptes & rôles
-          </Link>
-          <Link href="/admin/audit" className="st-btn-secondary text-xs no-underline">
-            Journal d’audit
-          </Link>
-        </div>
+        <Link href="/finance" className="st-btn-accent no-underline">
+          Saisir une écriture financière
+        </Link>
       </header>
 
-      {/* Operational Alerts */}
-      <section aria-label="Alertes opérationnelles" className="space-y-3">
-        <h2 className="font-display text-xl flex items-center gap-2">
-          <AlertTriangle
-            className="w-5 h-5"
-            style={{ color: 'var(--color-accent)' }}
-            aria-hidden="true"
-          />
-          Alertes opérationnelles ({alerts.length})
-        </h2>
+      {/* 3-Second Read: Key Monthly Figures */}
+      <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-ink">
+        <StaggerCard className="border-r border-b border-ink p-5 bg-paper">
+          <p className="font-mono-num text-xs text-neutral-500">01 / RECETTES</p>
+          <p className="font-display text-xl md:text-2xl leading-none mt-1.5">
+            {formatFcfa(finance.totalInFcfa)}
+          </p>
+          <p className="font-mono-num text-xs text-neutral-500 mt-1.5">
+            M-1 : {formatFcfa(finance.prevTotalInFcfa)}
+          </p>
+        </StaggerCard>
 
-        {alerts.length === 0 ? (
-          <div
-            className="p-4 border rounded-sm text-sm"
+        <StaggerCard className="border-r border-b border-ink p-5 bg-paper">
+          <p className="font-mono-num text-xs text-neutral-500">02 / DÉPENSES</p>
+          <p className="font-display text-xl md:text-2xl leading-none mt-1.5">
+            {formatFcfa(finance.totalOutFcfa)}
+          </p>
+          <p className="font-mono-num text-xs text-neutral-500 mt-1.5">
+            M-1 : {formatFcfa(finance.prevTotalOutFcfa)}
+          </p>
+        </StaggerCard>
+
+        <StaggerCard className="border-r border-b border-ink p-5 bg-neutral-50">
+          <p className="font-mono-num text-xs text-neutral-500">03 / SOLDE NET</p>
+          <p
+            className="font-display text-xl md:text-2xl leading-none mt-1.5"
             style={{
-              backgroundColor: 'var(--color-positive-soft)',
-              borderColor: 'var(--color-positive)',
-              color: 'var(--color-positive)',
+              color: finance.netBalanceFcfa < 0 ? '#D7261E' : '#111111',
             }}
           >
-            Aucune alerte critique : toutes les cautions, locations, réservations et justificatifs sont à jour.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {alerts.map((al) => (
-              <Link
-                key={al.id}
-                href={al.href}
-                className="p-4 border rounded-sm flex items-start gap-3 no-underline transition-transform hover:-translate-y-0.5"
-                style={{
-                  backgroundColor:
-                    al.severity === 'critical'
-                      ? 'var(--color-accent-soft)'
-                      : 'var(--color-warning-soft)',
-                  borderColor:
-                    al.severity === 'critical'
-                      ? 'var(--color-accent)'
-                      : 'var(--color-warning)',
-                  color: 'var(--color-ink)',
-                }}
-              >
-                <ShieldAlert
-                  className="w-4 h-4 shrink-0 mt-0.5"
-                  style={{
-                    color:
-                      al.severity === 'critical'
-                        ? 'var(--color-accent)'
-                        : 'var(--color-warning)',
-                  }}
-                  aria-hidden="true"
-                />
-                <div>
-                  <div className="font-semibold text-sm">{al.title}</div>
-                  <div
-                    className="text-xs mt-0.5"
-                    style={{ color: 'var(--color-ink-muted)' }}
-                  >
-                    {al.detail}
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Monthly KPIs vs Previous Month */}
-      <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
-        <StaggerCard>
-          <article className="st-panel-ink p-4 h-full">
-            <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-ink-muted)' }}>
-              Recettes du mois
-            </p>
-            <p className="font-mono-num text-xl font-bold">
-              {formatFcfa(finance.totalInFcfa)}
-            </p>
-            <p className="font-mono-num text-xs mt-1" style={{ color: 'var(--color-ink-muted)' }}>
-              M-1 : {formatFcfa(finance.prevTotalInFcfa)}
-            </p>
-          </article>
+            {formatFcfa(finance.netBalanceFcfa)}
+          </p>
+          <p className="font-mono-num text-xs text-neutral-500 mt-1.5">
+            M-1 : {formatFcfa(finance.prevNetBalanceFcfa)}
+          </p>
         </StaggerCard>
 
-        <StaggerCard>
-          <article className="st-panel-ink p-4 h-full">
-            <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-ink-muted)' }}>
-              Dépenses du mois
-            </p>
-            <p className="font-mono-num text-xl font-bold">
-              {formatFcfa(finance.totalOutFcfa)}
-            </p>
-            <p className="font-mono-num text-xs mt-1" style={{ color: 'var(--color-ink-muted)' }}>
-              M-1 : {formatFcfa(finance.prevTotalOutFcfa)}
-            </p>
-          </article>
-        </StaggerCard>
-
-        <StaggerCard>
-          <article className="st-panel-ink p-4 h-full">
-            <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-ink-muted)' }}>
-              Solde net
-            </p>
-            <p
-              className="font-mono-num text-xl font-bold"
-              style={{
-                color:
-                  finance.netBalanceFcfa < 0
-                    ? 'var(--color-accent)'
-                    : 'var(--color-ink)',
-              }}
-            >
-              {formatFcfa(finance.netBalanceFcfa)}
-            </p>
-            <p className="font-mono-num text-xs mt-1" style={{ color: 'var(--color-ink-muted)' }}>
-              M-1 : {formatFcfa(finance.prevNetBalanceFcfa)}
-            </p>
-          </article>
-        </StaggerCard>
-
-        <StaggerCard>
-          <article className="st-panel-ink p-4 h-full">
-            <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-ink-muted)' }}>
-              Sessions réalisées
-            </p>
-            <p className="font-mono-num text-xl font-bold">{totalSessions}</p>
-            <p className="font-mono-num text-xs mt-1" style={{ color: 'var(--color-ink-muted)' }}>
-              M-1 : {prevTotalSessions} session(s)
-            </p>
-          </article>
-        </StaggerCard>
-
-        <StaggerCard>
-          <article className="st-panel-ink p-4 h-full">
-            <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-ink-muted)' }}>
-              Occupation moyenne
-            </p>
-            <p className="font-mono-num text-xl font-bold">{avgOccupancy}%</p>
-            <p className="font-mono-num text-xs mt-1" style={{ color: 'var(--color-ink-muted)' }}>
-              Sur {occupancy.length} salle(s) active(s)
-            </p>
-          </article>
+        <StaggerCard className="border-r border-b border-ink p-5 bg-paper">
+          <p className="font-mono-num text-xs text-neutral-500">04 / SESSIONS</p>
+          <p className="font-display text-xl md:text-2xl leading-none mt-1.5">
+            {totalSessions}
+          </p>
+          <p className="font-mono-num text-xs text-neutral-500 mt-1.5">
+            M-1 : {prevTotalSessions} réalisée(s)
+          </p>
         </StaggerCard>
       </StaggerGroup>
 
-      {/* Chart & Room Occupancy */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-7 st-panel-ink p-5">
-          <h2 className="font-display text-xl mb-3">
-            Flux financiers du mois ({finance.period.label})
-          </h2>
-          <PatronRevenueExpenseChart data={finance.timeline} />
-        </section>
-
-        <section className="lg:col-span-5 st-panel-ink p-5 space-y-3">
-          <h2 className="font-display text-xl mb-2">
-            Occupation des salles
-          </h2>
-          {occupancy.map((rm) => (
-            <div key={rm.roomId} className="space-y-1">
-              <div className="flex items-center justify-between text-sm">
-                <span className="font-medium">{rm.roomName}</span>
-                <span className="font-mono-num text-xs">
-                  {rm.occupancyPercent}% ({rm.bookedHours}h)
-                </span>
-              </div>
-              <AnimatedProgressBar
-                percent={rm.occupancyPercent}
-                color="var(--color-accent)"
-              />
+      {/* Two-Column Editorial Layout: Main Chart & Modules + Dedicated Alerts Column */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-8 space-y-8">
+          <section className="border border-ink bg-paper p-6 space-y-4">
+            <div className="flex items-baseline justify-between pb-3 border-b border-ink">
+              <h2 className="font-display text-xl">
+                COURBES DU MOIS ({finance.period.label.toUpperCase()})
+              </h2>
+              <span className="font-mono-num text-xs text-neutral-500">
+                FCFA / JOUR
+              </span>
             </div>
-          ))}
-        </section>
+            <PatronRevenueExpenseChart data={finance.timeline} />
+          </section>
+
+          <section className="border border-ink bg-paper p-6 space-y-4">
+            <div className="flex items-baseline justify-between pb-3 border-b border-ink">
+              <h2 className="font-display text-xl leading-none">
+                OCCUPATION DES SALLES
+              </h2>
+              <Link
+                href="/reservations"
+                className="font-mono-num text-xs underline text-ink"
+              >
+                Ouvrir le calendrier
+              </Link>
+            </div>
+            <div className="space-y-4">
+              {occupancy.map((rm) => (
+                <div key={rm.roomId} className="space-y-1.5">
+                  <div className="flex items-baseline justify-between text-sm">
+                    <span className="font-medium">{rm.roomName}</span>
+                    <span className="font-mono-num text-xs">
+                      {rm.occupancyPercent}% ({rm.bookedHours}h / {rm.availableHours}h)
+                    </span>
+                  </div>
+                  <AnimatedProgressBar
+                    percent={rm.occupancyPercent}
+                    color="var(--color-ink)"
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* Dedicated Alerts & Quick Module Index Column */}
+        <aside className="lg:col-span-4 space-y-6">
+          <section
+            aria-label="Alertes opérationnelles"
+            className="border border-ink bg-paper p-5 space-y-4"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-ink">
+              <h2 className="font-display text-xl leading-none">ALERTES</h2>
+              <span
+                className={
+                  alerts.length > 0
+                    ? 'st-badge st-badge-accent'
+                    : 'st-badge'
+                }
+              >
+                {alerts.length}
+              </span>
+            </div>
+
+            {alerts.length === 0 ? (
+              <p className="text-sm text-neutral-700">
+                Aucune alerte en cours. Cautions, retours matériel et justificatifs sont à jour.
+              </p>
+            ) : (
+              <div className="divide-y divide-neutral-300">
+                {alerts.map((al) => (
+                  <Link
+                    key={al.id}
+                    href={al.href}
+                    className="block py-3 first:pt-0 last:pb-0 no-underline group"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span
+                        className="font-semibold text-sm group-hover:underline"
+                        style={{
+                          color:
+                            al.severity === 'critical' ? '#D7261E' : '#111111',
+                        }}
+                      >
+                        {al.title}
+                      </span>
+                    </div>
+                    <p className="text-xs text-neutral-700 mt-0.5">
+                      {al.detail}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <section className="border border-ink bg-neutral-50 p-5 space-y-3">
+            <h2 className="font-display text-xl leading-none pb-3 border-b border-ink">
+              ACCÈS MODULES
+            </h2>
+            <nav aria-label="Accès rapides modules" className="divide-y divide-neutral-300 text-sm">
+              {[
+                { href: '/reservations', label: 'Planning des 3 salles', code: '01' },
+                { href: '/equipment', label: 'Parc matériel & cautions', code: '02' },
+                { href: '/projects', label: 'Projets & livrables équipes', code: '03' },
+                { href: '/patron', label: 'Vue transparence patron', code: '04' },
+                { href: '/admin/users', label: 'Comptes & invitations', code: '05' },
+                { href: '/admin/audit', label: 'Journal d’audit immuable', code: '06' },
+                { href: '/admin/settings', label: 'Tarifs, formules & horaires', code: '07' },
+              ].map((m) => (
+                <Link
+                  key={m.href}
+                  href={m.href}
+                  className="py-2.5 flex items-center justify-between no-underline hover:underline"
+                >
+                  <span className="font-medium">{m.label}</span>
+                  <span className="font-mono-num text-xs text-neutral-500">
+                    {m.code}
+                  </span>
+                </Link>
+              ))}
+            </nav>
+          </section>
+        </aside>
       </div>
     </div>
   );

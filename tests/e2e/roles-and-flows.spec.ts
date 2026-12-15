@@ -218,7 +218,9 @@ test.describe.serial('Seven Truth E2E — All 6 Roles & Security Acceptance', ()
 
     // Verify Audit Log records the actions
     await page.goto(`${baseUrl}/admin/audit`);
-    await expect(page.getByText('transaction.create').first()).toBeVisible();
+    await expect(
+      page.locator('table').getByText('transaction.create').first()
+    ).toBeVisible();
 
     await logoutViaUi(page);
     expect(errors).toEqual([]);

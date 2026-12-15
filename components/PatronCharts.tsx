@@ -2,10 +2,10 @@
 
 import React from 'react';
 import {
-  Bar,
-  BarChart,
   CartesianGrid,
   Legend,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -14,6 +14,10 @@ import {
 import { formatFcfa } from '@/lib/format';
 import type { DailyTimelinePoint } from '@/lib/finance';
 
+/**
+ * Sober line chart without area fill ("courbes sobres, sans remplissage").
+ * Recettes in solid ink (#111111), Dépenses in signature vermilion (#D7261E).
+ */
 export function PatronRevenueExpenseChart({
   data,
 }: {
@@ -22,31 +26,31 @@ export function PatronRevenueExpenseChart({
   if (data.length === 0) {
     return (
       <div
-        className="h-64 flex items-center justify-center text-sm border rounded-sm"
-        style={{
-          borderColor: 'var(--color-border)',
-          color: 'var(--color-ink-muted)',
-          backgroundColor: 'var(--color-paper)',
-        }}
+        className="h-64 flex items-center justify-center text-sm border border-neutral-300 bg-paper text-neutral-500"
+        style={{ height: 256 }}
       >
-        Aucune transaction enregistrée sur cette période.
+        Aucune écriture financière enregistrée sur cette période.
       </div>
     );
   }
 
   return (
-    <div className="w-full h-72" aria-label="Graphique des recettes et dépenses">
+    <div
+      className="w-full h-72"
+      style={{ height: 288 }}
+      aria-label="Courbes des recettes et dépenses dans le temps"
+    >
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 10, right: 12, left: 8, bottom: 4 }}>
-          <CartesianGrid stroke="#d6cfc0" strokeDasharray="3 3" vertical={false} />
+        <LineChart data={data} margin={{ top: 12, right: 16, left: 4, bottom: 4 }}>
+          <CartesianGrid stroke="#DDD6C5" strokeDasharray="2 4" vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fill: '#47443d', fontSize: 12 }}
+            tick={{ fill: '#36332E', fontSize: 12 }}
             axisLine={{ stroke: '#111111' }}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: '#47443d', fontSize: 11 }}
+            tick={{ fill: '#36332E', fontSize: 12 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(val: number) =>
@@ -59,26 +63,34 @@ export function PatronRevenueExpenseChart({
               name,
             ]}
             contentStyle={{
-              backgroundColor: '#faf7f0',
+              backgroundColor: '#FAF7F0',
               borderColor: '#111111',
               borderRadius: '2px',
               fontSize: '12px',
             }}
           />
-          <Legend wrapperStyle={{ fontSize: '12px' }} />
-          <Bar
+          <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
+          <Line
+            type="monotone"
             dataKey="inFcfa"
             name="Recettes"
-            fill="#111111"
-            radius={[2, 2, 0, 0]}
+            stroke="#111111"
+            strokeWidth={2}
+            dot={{ r: 3, fill: '#111111', strokeWidth: 0 }}
+            activeDot={{ r: 5, fill: '#111111' }}
+            isAnimationActive={false}
           />
-          <Bar
+          <Line
+            type="monotone"
             dataKey="outFcfa"
             name="Dépenses"
-            fill="#d7261e"
-            radius={[2, 2, 0, 0]}
+            stroke="#D7261E"
+            strokeWidth={2}
+            dot={{ r: 3, fill: '#D7261E', strokeWidth: 0 }}
+            activeDot={{ r: 5, fill: '#D7261E' }}
+            isAnimationActive={false}
           />
-        </BarChart>
+        </LineChart>
       </ResponsiveContainer>
     </div>
   );

@@ -111,47 +111,22 @@ export default async function PatronDashboardPage({
   );
 
   return (
-    <div className="space-y-8" data-testid="patron-dashboard">
-      {/* Header & Exports */}
-      <header
-        className="pb-6 border-b flex flex-col lg:flex-row lg:items-end justify-between gap-4"
-        style={{ borderColor: 'var(--color-border-strong)' }}
-      >
-        <div>
-          <p className="text-xs font-medium mb-1" style={{ color: 'var(--color-ink-muted)' }}>
-            Vue direction en lecture seule — {bundle.companyLocation}
+    <div className="space-y-10" data-testid="patron-dashboard">
+      {/* Masthead & Period Filter */}
+      <header className="pb-6 border-b border-ink flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="space-y-1.5">
+          <p className="font-mono-num text-xs text-neutral-500">
+            DIRECTION · LECTURE SEULE · {bundle.companyLocation.toUpperCase()}
           </p>
-          <h1 className="font-display text-3xl md:text-4xl leading-none">
-            Transparence financière — {finance.period.label}
+          <h1 className="font-display text-2xl md:text-3xl pt-0.5">
+            {finance.period.label.toUpperCase()}
           </h1>
-          <p className="font-mono-num text-xs mt-2" style={{ color: 'var(--color-ink-muted)' }}>
-            Période du {finance.period.fromIsoDate} au {finance.period.toIsoDateInclusive} (Africa/Dakar)
+          <p className="font-mono-num text-xs text-neutral-500">
+            Du {finance.period.fromIsoDate} au {finance.period.toIsoDateInclusive} (Africa/Dakar)
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <a
-            href={`/api/exports/csv?${exportParams.toString()}`}
-            className="st-btn-secondary no-underline"
-            data-testid="patron-export-csv"
-          >
-            <Download className="w-4 h-4" aria-hidden="true" />
-            Exporter CSV
-          </a>
-          <a
-            href={`/api/exports/pdf?${exportParams.toString()}`}
-            className="st-btn-accent no-underline"
-            data-testid="patron-export-pdf"
-          >
-            <FileText className="w-4 h-4" aria-hidden="true" />
-            Compte rendu PDF
-          </a>
-        </div>
-      </header>
-
-      {/* Period Selector (URL-persisted) */}
-      <section aria-label="Sélecteur de période" className="st-panel p-4">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {PRESET_OPTIONS.map((opt) => {
               const active = period.preset === opt.value;
@@ -168,8 +143,8 @@ export default async function PatronDashboardPage({
                   href={`/patron?${q.toString()}`}
                   className={
                     active
-                      ? 'st-btn-primary text-xs px-3 py-1.5 no-underline'
-                      : 'st-btn-secondary text-xs px-3 py-1.5 no-underline'
+                      ? 'st-btn-primary text-xs px-3 py-1.5 min-h-0 h-9 no-underline'
+                      : 'st-btn-secondary text-xs px-3 py-1.5 min-h-0 h-9 no-underline'
                   }
                 >
                   {opt.label}
@@ -178,305 +153,178 @@ export default async function PatronDashboardPage({
             })}
           </div>
 
-          <form method="GET" action="/patron" className="flex flex-wrap items-end gap-2">
+          <form method="GET" action="/patron" className="flex flex-wrap items-center gap-2">
             <input type="hidden" name="preset" value="custom" />
             {direction && <input type="hidden" name="direction" value={direction} />}
             {method && <input type="hidden" name="method" value={method} />}
             {category && <input type="hidden" name="category" value={category} />}
             {search && <input type="hidden" name="search" value={search} />}
-            <div>
-              <label htmlFor="patron-from" className="st-label">
-                Du
-              </label>
-              <input
-                id="patron-from"
-                type="date"
-                name="from"
-                defaultValue={period.fromIsoDate}
-                className="st-input text-xs py-1"
-              />
-            </div>
-            <div>
-              <label htmlFor="patron-to" className="st-label">
-                Au
-              </label>
-              <input
-                id="patron-to"
-                type="date"
-                name="to"
-                defaultValue={period.toIsoDateInclusive}
-                className="st-input text-xs py-1"
-              />
-            </div>
-            <button type="submit" className="st-btn-secondary text-xs">
-              Appliquer
+            <input
+              aria-label="Date de début"
+              type="date"
+              name="from"
+              defaultValue={period.fromIsoDate}
+              className="st-input font-mono-num text-xs py-1 min-h-0 h-8 w-36"
+            />
+            <input
+              aria-label="Date de fin"
+              type="date"
+              name="to"
+              defaultValue={period.toIsoDateInclusive}
+              className="st-input font-mono-num text-xs py-1 min-h-0 h-8 w-36"
+            />
+            <button type="submit" className="st-btn-secondary text-xs py-1 px-3 min-h-0 h-8">
+              OK
             </button>
           </form>
         </div>
-      </section>
+      </header>
 
-      {/* Hero KPI Figures */}
-      <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <StaggerCard>
-          <article className="st-panel-ink p-5 h-full" data-testid="kpi-recettes">
-            <p className="text-sm font-medium mb-2" style={{ color: 'var(--color-ink-muted)' }}>
-              Recettes de la période
+      {/* 1. First Impression: 3 Key Figures in Anton (Readable in 3 seconds) */}
+      <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 border-t border-l border-ink">
+        <StaggerCard className="border-r border-b border-ink p-6 bg-paper">
+          <article data-testid="kpi-recettes" className="space-y-2">
+            <p className="font-mono-num text-xs text-neutral-500">
+              01 / RECETTES
             </p>
-            <p className="font-display text-3xl md:text-4xl leading-none mb-2">
-              <span className="font-mono-num font-bold tracking-tight">
-                {formatFcfa(finance.totalInFcfa)}
-              </span>
+            <p className="font-display text-2xl xl:text-3xl leading-none">
+              {formatFcfa(finance.totalInFcfa)}
             </p>
-            <p className="font-mono-num text-xs" style={{ color: 'var(--color-ink-muted)' }}>
+            <p className="font-mono-num text-xs text-neutral-700">
               {finance.inChangePercent !== null
-                ? `${finance.inChangePercent >= 0 ? '+' : ''}${finance.inChangePercent}% vs période précédente (${formatFcfa(finance.prevTotalInFcfa)})`
-                : `Période précédente : ${formatFcfa(finance.prevTotalInFcfa)}`}
+                ? `${finance.inChangePercent >= 0 ? '+' : ''}${finance.inChangePercent}% vs période préc. (${formatFcfa(finance.prevTotalInFcfa)})`
+                : `Période préc. : ${formatFcfa(finance.prevTotalInFcfa)}`}
             </p>
           </article>
         </StaggerCard>
 
-        <StaggerCard>
-          <article className="st-panel-ink p-5 h-full" data-testid="kpi-depenses">
-            <p className="text-sm font-medium mb-2" style={{ color: 'var(--color-ink-muted)' }}>
-              Dépenses de la période
+        <StaggerCard className="border-r border-b border-ink p-6 bg-paper">
+          <article data-testid="kpi-depenses" className="space-y-2">
+            <p className="font-mono-num text-xs text-neutral-500">
+              02 / DÉPENSES
             </p>
-            <p className="font-display text-3xl md:text-4xl leading-none mb-2">
-              <span className="font-mono-num font-bold tracking-tight">
-                {formatFcfa(finance.totalOutFcfa)}
-              </span>
+            <p className="font-display text-2xl xl:text-3xl leading-none">
+              {formatFcfa(finance.totalOutFcfa)}
             </p>
-            <p className="font-mono-num text-xs" style={{ color: 'var(--color-ink-muted)' }}>
+            <p className="font-mono-num text-xs text-neutral-700">
               {finance.outChangePercent !== null
-                ? `${finance.outChangePercent >= 0 ? '+' : ''}${finance.outChangePercent}% vs période précédente (${formatFcfa(finance.prevTotalOutFcfa)})`
-                : `Période précédente : ${formatFcfa(finance.prevTotalOutFcfa)}`}
+                ? `${finance.outChangePercent >= 0 ? '+' : ''}${finance.outChangePercent}% vs période préc. (${formatFcfa(finance.prevTotalOutFcfa)})`
+                : `Période préc. : ${formatFcfa(finance.prevTotalOutFcfa)}`}
             </p>
           </article>
         </StaggerCard>
 
-        <StaggerCard>
-          <article className="st-panel-ink p-5 h-full" data-testid="kpi-solde">
-            <p className="text-sm font-medium mb-2" style={{ color: 'var(--color-ink-muted)' }}>
-              Solde net
+        <StaggerCard className="border-r border-b border-ink p-6 bg-neutral-50">
+          <article data-testid="kpi-solde" className="space-y-2">
+            <p className="font-mono-num text-xs text-neutral-500">
+              03 / SOLDE NET
             </p>
             <p
-              className="font-display text-3xl md:text-4xl leading-none mb-2"
+              className="font-display text-2xl xl:text-3xl leading-none"
               style={{
-                color:
-                  finance.netBalanceFcfa < 0
-                    ? 'var(--color-accent)'
-                    : 'var(--color-ink)',
+                color: finance.netBalanceFcfa < 0 ? '#D7261E' : '#111111',
               }}
             >
-              <span className="font-mono-num font-bold tracking-tight">
-                {formatFcfa(finance.netBalanceFcfa)}
-              </span>
+              {formatFcfa(finance.netBalanceFcfa)}
             </p>
-            <p className="font-mono-num text-xs" style={{ color: 'var(--color-ink-muted)' }}>
-              Période précédente : {formatFcfa(finance.prevNetBalanceFcfa)}
+            <p className="font-mono-num text-xs text-neutral-700">
+              Période préc. : {formatFcfa(finance.prevNetBalanceFcfa)}
             </p>
           </article>
         </StaggerCard>
       </StaggerGroup>
 
-      {/* Payment Method Breakdown & Room Occupancy */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="st-panel-ink p-5">
-          <h2 className="font-display text-xl mb-4">
-            Répartition des recettes par moyen de paiement
-          </h2>
-          <div className="space-y-3">
+      {/* 2. Horizontal Bars by Payment Method & Room Occupancy */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="border border-ink bg-paper p-6 space-y-4">
+          <div className="flex items-baseline justify-between pb-3 border-b border-ink">
+            <h2 className="font-display text-xl leading-none">
+              RECETTES PAR MOYEN DE PAIEMENT
+            </h2>
+            <span className="font-mono-num text-xs text-neutral-500">
+              BARRES HORIZONTALES
+            </span>
+          </div>
+          <div className="space-y-4">
             {finance.byMethod.map((item) => (
-              <div
-                key={item.method}
-                className="p-3 border rounded-sm"
-                style={{
-                  borderColor: 'var(--color-border)',
-                  backgroundColor: 'var(--color-paper-2)',
-                }}
-              >
-                <div className="flex items-center justify-between text-sm mb-1.5">
+              <div key={item.method} className="space-y-1.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-3 text-sm">
                   <span className="font-medium">
                     {item.label}{' '}
-                    <span
-                      className="text-xs font-normal"
-                      style={{ color: 'var(--color-ink-muted)' }}
-                    >
-                      ({item.count} encaissement{item.count > 1 ? 's' : ''})
+                    <span className="font-mono-num text-xs text-neutral-500">
+                      ({item.count})
                     </span>
                   </span>
-                  <span className="font-mono-num font-semibold">
-                    {formatFcfa(item.amountFcfa)} ({item.percentage}%)
+                  <span className="font-mono-num text-sm font-semibold shrink-0">
+                    {formatFcfa(item.amountFcfa)} · {item.percentage}%
                   </span>
                 </div>
-                <AnimatedProgressBar percent={item.percentage} color="var(--color-ink)" />
+                <AnimatedProgressBar
+                  percent={item.percentage}
+                  color="var(--color-ink)"
+                />
               </div>
             ))}
           </div>
         </div>
 
-        <div className="st-panel-ink p-5">
-          <h2 className="font-display text-xl mb-4">
-            Taux d’occupation des salles
-          </h2>
-          <div className="space-y-3">
+        <div className="border border-ink bg-paper p-6 space-y-4">
+          <div className="flex items-baseline justify-between pb-3 border-b border-ink">
+            <h2 className="font-display text-xl leading-none">
+              OCCUPATION DES SALLES
+            </h2>
+            <span className="font-mono-num text-xs text-neutral-500">
+              PLAGE 10H–19H
+            </span>
+          </div>
+          <div className="space-y-4">
             {bundle.occupancy.map((rm) => (
-              <div
-                key={rm.roomId}
-                className="p-3 border rounded-sm"
-                style={{
-                  borderColor: 'var(--color-border)',
-                  backgroundColor: 'var(--color-paper-2)',
-                }}
-              >
-                <div className="flex items-center justify-between text-sm mb-1.5">
-                  <span className="font-medium">{rm.roomName}</span>
-                  <span className="font-mono-num font-semibold">
+              <div key={rm.roomId} className="space-y-1.5">
+                <div className="flex items-baseline justify-between text-sm">
+                  <span className="font-medium">
+                    {rm.roomName}{' '}
+                    <span className="font-mono-num text-xs text-neutral-500">
+                      ({rm.completedSessionsCount} session{rm.completedSessionsCount > 1 ? 's' : ''})
+                    </span>
+                  </span>
+                  <span className="font-mono-num text-sm font-semibold">
                     {rm.occupancyPercent}% ({rm.bookedHours}h / {rm.availableHours}h)
                   </span>
                 </div>
-                <AnimatedProgressBar percent={rm.occupancyPercent} color="var(--color-accent)" />
-                <p
-                  className="text-xs mt-1"
-                  style={{ color: 'var(--color-ink-muted)' }}
-                >
-                  {rm.completedSessionsCount} session(s) terminée(s) sur la période
-                </p>
+                <AnimatedProgressBar
+                  percent={rm.occupancyPercent}
+                  color="var(--color-accent)"
+                />
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Revenue vs Expense Chart */}
-      <section className="st-panel-ink p-5">
-        <h2 className="font-display text-xl mb-4">
-          Évolution des recettes et dépenses dans le temps
-        </h2>
+      {/* 3. Sober Curves Chart (Recettes vs Dépenses, no fill) */}
+      <section className="border border-ink bg-paper p-6 space-y-4">
+        <div className="flex items-baseline justify-between pb-3 border-b border-ink">
+          <h2 className="font-display text-xl">
+            ÉVOLUTION DES RECETTES ET DÉPENSES
+          </h2>
+          <span className="font-mono-num text-xs text-neutral-500">
+            FCFA / JOUR
+          </span>
+        </div>
         <PatronRevenueExpenseChart data={finance.timeline} />
       </section>
 
-      {/* Ce qui a été réalisé : Sessions, Projets livrés, Matériel loué */}
+      {/* 4. Filterable & Sortable Transactions Ledger */}
       <section className="space-y-4">
-        <h2 className="font-display text-2xl">
-          Ce qui a été réalisé sur la période
-        </h2>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {/* Sessions réalisées */}
-          <div className="st-panel-ink p-4">
-            <h3 className="font-semibold text-base mb-3">
-              Sessions terminées ({bundle.completedSessions.length})
-            </h3>
-            {bundle.completedSessions.length === 0 ? (
-              <p className="text-xs" style={{ color: 'var(--color-ink-muted)' }}>
-                Aucune session marquée réalisée sur cette période.
-              </p>
-            ) : (
-              <ul className="space-y-2.5 text-sm">
-                {bundle.completedSessions.slice(0, 12).map((s) => (
-                  <li
-                    key={s.id}
-                    className="pb-2 border-b last:border-b-0"
-                    style={{ borderColor: 'var(--color-border)' }}
-                  >
-                    <div className="font-medium">
-                      {s.roomName} — {s.clientName}
-                    </div>
-                    <div
-                      className="font-mono-num text-xs mt-0.5"
-                      style={{ color: 'var(--color-ink-muted)' }}
-                    >
-                      {formatDakarDate(s.startsAt)} ({s.durationHours}h) —{' '}
-                      {formatFcfa(s.totalFcfa)}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {/* Projets livrés */}
-          <div className="st-panel-ink p-4">
-            <h3 className="font-semibold text-base mb-3">
-              Projets livrés ({bundle.deliveredProjects.length})
-            </h3>
-            {bundle.deliveredProjects.length === 0 ? (
-              <p className="text-xs" style={{ color: 'var(--color-ink-muted)' }}>
-                Aucun projet livré sur cette période.
-              </p>
-            ) : (
-              <ul className="space-y-2.5 text-sm">
-                {bundle.deliveredProjects.slice(0, 12).map((p) => (
-                  <li
-                    key={p.id}
-                    className="pb-2 border-b last:border-b-0"
-                    style={{ borderColor: 'var(--color-border)' }}
-                  >
-                    <div className="font-medium">{p.title}</div>
-                    <div
-                      className="text-xs mt-0.5"
-                      style={{ color: 'var(--color-ink-muted)' }}
-                    >
-                      {DOMAIN_LABELS[p.domain as ProjectDomain] ?? p.domain}
-                      {p.ownerName ? ` — ${p.ownerName}` : ''}
-                      {p.deliveredAt
-                        ? ` (${formatDakarDate(p.deliveredAt)})`
-                        : ''}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {/* Matériel loué / sorti */}
-          <div className="st-panel-ink p-4">
-            <h3 className="font-semibold text-base mb-3">
-              Matériel sorti ou loué ({bundle.rentalsInPeriod.length})
-            </h3>
-            {bundle.rentalsInPeriod.length === 0 ? (
-              <p className="text-xs" style={{ color: 'var(--color-ink-muted)' }}>
-                Aucune sortie de matériel sur cette période.
-              </p>
-            ) : (
-              <ul className="space-y-2.5 text-sm">
-                {bundle.rentalsInPeriod.slice(0, 12).map((r) => (
-                  <li
-                    key={r.id}
-                    className="pb-2 border-b last:border-b-0"
-                    style={{ borderColor: 'var(--color-border)' }}
-                  >
-                    <div className="font-medium">
-                      {r.equipmentName} — {r.renterName}
-                    </div>
-                    <div
-                      className="font-mono-num text-xs mt-0.5"
-                      style={{ color: 'var(--color-ink-muted)' }}
-                    >
-                      Sortie {formatDakarDateTime(r.outAt)} —{' '}
-                      {r.returnedAt ? 'Retourné' : 'En sortie'}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Chronological Filterable & Sortable Transactions Ledger */}
-      <section className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl">
-              Entrées et sorties d’argent
-            </h2>
-            <p className="text-xs" style={{ color: 'var(--color-ink-muted)' }}>
-              Registre chronologique immuable. Cliquez sur un en-tête de colonne pour trier.
-            </p>
-          </div>
+        <div className="pb-3 border-b border-ink flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+          <h2 className="font-display text-xl md:text-2xl leading-none">
+            DERNIÈRES TRANSACTIONS ({serializedTx.length})
+          </h2>
+          <span className="font-mono-num text-xs text-neutral-500">
+            REGISTRE IMMUABLE · MONTANTS ALIGNÉS À DROITE
+          </span>
         </div>
 
-        {/* URL-saved Filters */}
         <form
           method="GET"
           action="/patron"
@@ -500,15 +348,15 @@ export default async function PatronDashboardPage({
               defaultValue={direction ?? ''}
               className="st-select"
             >
-              <option value="">Toutes (entrées & sorties)</option>
-              <option value="in">Entrées uniquement</option>
-              <option value="out">Sorties uniquement</option>
+              <option value="">Entrées & sorties</option>
+              <option value="in">Entrées</option>
+              <option value="out">Sorties</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="f-method" className="st-label">
-              Moyen de paiement
+              Moyen
             </label>
             <select
               id="f-method"
@@ -516,7 +364,7 @@ export default async function PatronDashboardPage({
               defaultValue={method ?? ''}
               className="st-select"
             >
-              <option value="">Tous les moyens</option>
+              <option value="">Tous</option>
               {PAYMENT_METHODS.map((m) => (
                 <option key={m} value={m}>
                   {PAYMENT_METHOD_LABELS[m]}
@@ -535,7 +383,7 @@ export default async function PatronDashboardPage({
               defaultValue={category ?? ''}
               className="st-select"
             >
-              <option value="">Toutes les catégories</option>
+              <option value="">Toutes</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.label}>
                   {c.label}
@@ -546,15 +394,15 @@ export default async function PatronDashboardPage({
 
           <div>
             <label htmlFor="f-search" className="st-label">
-              Recherche (réf., note, auteur)
+              Référence ou note
             </label>
             <input
               id="f-search"
               type="text"
               name="search"
               defaultValue={search ?? ''}
-              placeholder="Ex: WAVE-..."
-              className="st-input"
+              placeholder="WAVE-..."
+              className="st-input font-mono-num"
             />
           </div>
 
@@ -566,13 +414,131 @@ export default async function PatronDashboardPage({
               href={`/patron?preset=${period.preset}`}
               className="st-btn-secondary no-underline"
             >
-              Effacer
+              RAZ
             </Link>
           </div>
         </form>
 
         <SortableTransactionsTable rows={serializedTx} />
       </section>
+
+      {/* 5. Ce qui a été réalisé */}
+      <section className="space-y-4">
+        <div className="pb-3 border-b border-ink">
+          <h2 className="font-display text-xl md:text-2xl leading-none">
+            CE QUI A ÉTÉ RÉALISÉ
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="border border-ink bg-paper p-5 space-y-3">
+            <h3 className="font-mono-num text-xs font-semibold text-neutral-500">
+              SESSIONS TERMINÉES ({bundle.completedSessions.length})
+            </h3>
+            {bundle.completedSessions.length === 0 ? (
+              <p className="text-sm text-neutral-500">
+                Aucune session marquée terminée sur cette période.
+              </p>
+            ) : (
+              <ul className="divide-y divide-neutral-200 text-sm">
+                {bundle.completedSessions.slice(0, 10).map((s) => (
+                  <li key={s.id} className="py-2.5 first:pt-0 last:pb-0">
+                    <div className="font-medium">
+                      {s.roomName} — {s.clientName}
+                    </div>
+                    <div className="font-mono-num text-xs text-neutral-500 mt-0.5">
+                      {formatDakarDate(s.startsAt)} · {s.durationHours}h ·{' '}
+                      {formatFcfa(s.totalFcfa)}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="border border-ink bg-paper p-5 space-y-3">
+            <h3 className="font-mono-num text-xs font-semibold text-neutral-500">
+              PROJETS LIVRÉS ({bundle.deliveredProjects.length})
+            </h3>
+            {bundle.deliveredProjects.length === 0 ? (
+              <p className="text-sm text-neutral-500">
+                Aucun projet livré sur cette période.
+              </p>
+            ) : (
+              <ul className="divide-y divide-neutral-200 text-sm">
+                {bundle.deliveredProjects.slice(0, 10).map((p) => (
+                  <li key={p.id} className="py-2.5 first:pt-0 last:pb-0">
+                    <div className="font-medium">{p.title}</div>
+                    <div className="text-xs text-neutral-500 mt-0.5">
+                      {DOMAIN_LABELS[p.domain as ProjectDomain] ?? p.domain}
+                      {p.ownerName ? ` — ${p.ownerName}` : ''}
+                      {p.deliveredAt
+                        ? ` (${formatDakarDate(p.deliveredAt)})`
+                        : ''}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div className="border border-ink bg-paper p-5 space-y-3">
+            <h3 className="font-mono-num text-xs font-semibold text-neutral-500">
+              MATÉRIEL SORTI ({bundle.rentalsInPeriod.length})
+            </h3>
+            {bundle.rentalsInPeriod.length === 0 ? (
+              <p className="text-sm text-neutral-500">
+                Aucune sortie matériel sur cette période.
+              </p>
+            ) : (
+              <ul className="divide-y divide-neutral-200 text-sm">
+                {bundle.rentalsInPeriod.slice(0, 10).map((r) => (
+                  <li key={r.id} className="py-2.5 first:pt-0 last:pb-0">
+                    <div className="font-medium">
+                      {r.equipmentName} — {r.renterName}
+                    </div>
+                    <div className="font-mono-num text-xs text-neutral-500 mt-0.5">
+                      {formatDakarDateTime(r.outAt)} ·{' '}
+                      {r.returnedAt ? 'Retourné' : 'En sortie'}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Sober Export Buttons at the Bottom */}
+      <footer className="pt-6 border-t border-ink flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="font-semibold text-sm">
+            Exports comptables certifiés ({finance.period.label})
+          </h2>
+          <p className="text-xs text-neutral-500">
+            Les totaux exportés correspondent à la somme exacte des écritures du registre Neon.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <a
+            href={`/api/exports/csv?${exportParams.toString()}`}
+            className="st-btn-secondary no-underline"
+            data-testid="patron-export-csv"
+          >
+            <Download className="w-4 h-4" aria-hidden="true" />
+            Télécharger CSV
+          </a>
+          <a
+            href={`/api/exports/pdf?${exportParams.toString()}`}
+            className="st-btn-primary no-underline"
+            data-testid="patron-export-pdf"
+          >
+            <FileText className="w-4 h-4" aria-hidden="true" />
+            Compte rendu PDF
+          </a>
+        </div>
+      </footer>
     </div>
   );
 }

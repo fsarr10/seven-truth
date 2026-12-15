@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { NextResponse } from 'next/server';
 import { and, eq, gt } from 'drizzle-orm';
 import { ZodError } from 'zod';
-import { auth, SESSION_COOKIE_NAME } from './index';
+import { SESSION_COOKIE_NAME } from './index';
 import { getDb, schema } from '../db';
 import {
   assertCan,
@@ -30,21 +30,15 @@ export interface AuthenticatedUser extends PermissionUser {
  * If the user was deactivated (`active = false`), returns `null` immediately.
  */
 export async function getSessionUser(): Promise<AuthenticatedUser | null> {
-  const session = await auth();
-  if (session?.user?.id && session.user.active) {
-    return {
-      id: session.user.id,
-      email: session.user.email,
-      name: session.user.name,
-      role: session.user.role,
-      active: session.user.active,
-    };
-  }
-
-  // Direct cookie fallback check against DB sessions
   const cookieStore = await cookies();
-  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  if (!rawToken) return null;
+  const rawToken =
+    cookieStore.get(SESSION_COOKIE_NAME)?.value ??
+    cookieStore.get('__Secure-seventruth.session-token')?.value ??
+    cookieStore.get('seventruth.session-token')?.value;
+
+  if (!rawToken) {
+    return null;
+  }
 
   const db = getDb();
   const rows = await db

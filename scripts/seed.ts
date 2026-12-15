@@ -114,6 +114,13 @@ export async function runSeed(): Promise<{ adminCreated: boolean; adminEmail: st
           priceFcfa: 50000,
         },
         {
+          roomId: studioRoom?.id ?? null,
+          name: 'Session Journée EP / Single 8h',
+          description: '8 heures de prise voix, direction artistique et export multipiste',
+          durationMinutes: 480,
+          priceFcfa: 95000,
+        },
+        {
           roomId: plateauRoom?.id ?? null,
           name: 'Pack Podcast Épisode 2h',
           description: '2 heures plateau TV/Podcast avec 3 micros et captation vidéo',
@@ -193,6 +200,61 @@ export async function runSeed(): Promise<{ adminCreated: boolean; adminEmail: st
           method: 'cash',
           dayOfMonth: 15,
           active: true,
+        },
+      ]);
+    }
+
+    // 7. Default public-rentable studio equipment catalog
+    const existingEquipment = await tx
+      .select({ id: schema.equipment.id })
+      .from(schema.equipment)
+      .limit(1);
+
+    if (existingEquipment.length === 0) {
+      await tx.insert(schema.equipment).values([
+        {
+          name: 'Sony FX3 Cinéma + Poignée XLR',
+          category: 'Caméra',
+          photoUrl: '/images/gear-cinema-pack.webp',
+          serialNumber: 'ST-CAM-FX3-01',
+          purchaseCostFcfa: 2400000,
+          dailyRateFcfa: 35000,
+          depositFcfa: 100000,
+          status: 'available',
+          publicRentable: true,
+        },
+        {
+          name: 'Couple Micros Studio Neumann TLM 103',
+          category: 'Audio',
+          photoUrl: '/images/room-studio-son.webp',
+          serialNumber: 'ST-AUD-TLM-02',
+          purchaseCostFcfa: 1350000,
+          dailyRateFcfa: 20000,
+          depositFcfa: 60000,
+          status: 'available',
+          publicRentable: true,
+        },
+        {
+          name: 'Projecteur Aputure LS 600d Pro + Dôme',
+          category: 'Éclairage',
+          photoUrl: '/images/room-salle-shooting.webp',
+          serialNumber: 'ST-LGT-600D-01',
+          purchaseCostFcfa: 1150000,
+          dailyRateFcfa: 25000,
+          depositFcfa: 75000,
+          status: 'available',
+          publicRentable: true,
+        },
+        {
+          name: 'Enregistreur multipiste Zoom F8n Pro + Perche',
+          category: 'Audio',
+          photoUrl: '/images/room-plateau-podcast.webp',
+          serialNumber: 'ST-AUD-F8N-01',
+          purchaseCostFcfa: 780000,
+          dailyRateFcfa: 15000,
+          depositFcfa: 50000,
+          status: 'available',
+          publicRentable: true,
         },
       ]);
     }

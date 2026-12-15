@@ -12,7 +12,11 @@ Application interne de gestion du label musical et média **Seven Truth** (Thiè
 - **ORM & migrations** : Drizzle ORM + `drizzle-kit` (`lib/db/migrations/`).
 - **Authentification** : Auth.js v5 (`next-auth` Credentials, Argon2id via `@node-rs/argon2`), sessions stockées en base dans la table `sessions`, cookies `httpOnly`, `sameSite=lax`, `secure` en production.
 - **Stockage objet** : `@vercel/blob` en production (`BLOB_READ_WRITE_TOKEN`), avec repli automatique hors-webroot (`.storage/`) servi par URL signée HMAC-SHA256 et validation des octets magiques (JPEG, PNG, WebP, PDF ; rejet explicite des exécutables).
-- **UI & Graphiques** : Tailwind CSS v4, Radix UI, `motion` (`motion/react` avec `MotionConfig reducedMotion="user"`), Recharts, polices Anton / Inter / JetBrains Mono, palette crème (`#FAF7F0`), noir encre (`#111111`), rouge (`#D7261E`).
+- **UI & Système de design** : Tailwind CSS v4 + [`tailwind.config.ts`](./tailwind.config.ts) + [`app/globals.css`](./app/globals.css), composants réutilisables dans [`components/ui/`](./components/ui/), `motion/react` (`MotionConfig reducedMotion="user"`), Recharts (courbes sobres sans remplissage), polices Anton / Inter / JetBrains Mono, palette papier crème (`#FAF7F0`), noir encre (`#111111`), rouge signature (`#D7261E`).
+- **Note de design & Captures visuelles** :
+  - Note de direction artistique (2 pages, choix & retraits anti-IA) : [`docs/NOTE_DE_DESIGN.md`](./docs/NOTE_DE_DESIGN.md).
+  - Captures multi-écrans automatisées (`375px`, `768px`, `1440px`) : [`docs/captures/`](./docs/captures/).
+  - Rapport Lighthouse : [`docs/lighthouse-report.json`](./docs/lighthouse-report.json).
 - **Exports** : CSV UTF-8 natif (avec protection contre l'injection de formules) et PDF généré côté serveur via `@react-pdf/renderer`.
 - **Tests** : Vitest (unitaires + intégration Postgres) et Playwright (parcours des 6 rôles).
 

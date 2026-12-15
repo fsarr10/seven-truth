@@ -51,19 +51,16 @@ export default async function AdminAuditPage({
 
   return (
     <div className="space-y-8">
-      <header
-        className="pb-5 border-b flex flex-col sm:flex-row sm:items-end justify-between gap-4"
-        style={{ borderColor: 'var(--color-border-strong)' }}
-      >
+      <header className="pb-6 border-b border-ink flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl md:text-4xl leading-none">
-            Journal d’audit immuable
-          </h1>
-          <p className="text-sm mt-2" style={{ color: 'var(--color-ink-muted)' }}>
-            Historique complet des écritures (verrouillé par trigger Postgres).
+          <p className="font-mono-num text-xs text-neutral-500">
+            TRAÇABILITÉ · REGISTRE EN LECTURE SEULE
           </p>
+          <h1 className="font-display text-2xl md:text-3xl leading-none mt-1">
+            JOURNAL D’AUDIT
+          </h1>
         </div>
-        <span className="st-badge font-mono-num">{entries.length} entrée(s)</span>
+        <span className="st-badge">{entries.length} écriture(s)</span>
       </header>
 
       <form
@@ -145,7 +142,28 @@ export default async function AdminAuditPage({
         </div>
       </form>
 
-      <div className="overflow-x-auto border rounded-sm" style={{ borderColor: 'var(--color-border-strong)' }}>
+      {/* Mobile Cards (< 768px) */}
+      <div className="md:hidden space-y-3">
+        {entries.map((e) => (
+          <article
+            key={e.id}
+            className="border border-ink bg-paper p-4 space-y-2 text-xs"
+          >
+            <div className="flex items-center justify-between font-mono-num">
+              <strong className="text-ink">{e.action}</strong>
+              <span className="text-neutral-500">
+                {formatDakarDateTime(e.at)}
+              </span>
+            </div>
+            <div className="text-neutral-700">
+              {e.actorName ?? 'Système'} · {e.entity} #{e.entityId.slice(0, 8)}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {/* Desktop Table (>= 768px) */}
+      <div className="hidden md:block overflow-x-auto border border-ink">
         <table className="st-table">
           <thead>
             <tr>
@@ -154,7 +172,7 @@ export default async function AdminAuditPage({
               <th>Action</th>
               <th>Module / ID</th>
               <th>IP</th>
-              <th>Données (avant / après)</th>
+              <th>Données</th>
             </tr>
           </thead>
           <tbody>
@@ -165,14 +183,14 @@ export default async function AdminAuditPage({
                 </td>
                 <td className="text-xs">
                   <div className="font-medium">{e.actorName ?? 'Système'}</div>
-                  <div style={{ color: 'var(--color-ink-subtle)' }}>
-                    {e.actorEmail ?? ''}
-                  </div>
+                  <div className="text-neutral-500">{e.actorEmail ?? ''}</div>
                 </td>
-                <td className="font-mono-num text-xs font-semibold">{e.action}</td>
+                <td className="font-mono-num text-xs font-semibold">
+                  {e.action}
+                </td>
                 <td className="font-mono-num text-xs">
                   {e.entity}
-                  <div style={{ color: 'var(--color-ink-subtle)' }}>
+                  <div className="text-neutral-500">
                     {e.entityId.slice(0, 12)}
                   </div>
                 </td>
@@ -182,10 +200,7 @@ export default async function AdminAuditPage({
                     <summary className="cursor-pointer underline">
                       Inspecter JSON
                     </summary>
-                    <pre
-                      className="mt-1 p-2 rounded-sm overflow-x-auto font-mono-num text-[11px]"
-                      style={{ backgroundColor: 'var(--color-paper-2)' }}
-                    >
+                    <pre className="mt-1 p-2 bg-neutral-50 border border-neutral-300 overflow-x-auto font-mono-num text-xs">
                       {JSON.stringify(
                         { before: e.beforeData, after: e.afterData },
                         null,

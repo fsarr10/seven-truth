@@ -13,42 +13,33 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-5">
-      <div className="w-full max-w-md st-panel-ink p-7 md:p-9">
-        <div className="flex items-center gap-3 mb-6">
-          <span
-            className="font-display inline-flex items-center justify-center w-10 h-10 text-xl"
-            style={{
-              backgroundColor: 'var(--color-ink)',
-              color: 'var(--color-paper)',
-            }}
-          >
-            7T
-          </span>
+    <main className="min-h-screen flex items-center justify-center p-5 bg-paper text-ink">
+      <div className="w-full max-w-md border border-ink bg-paper p-7 md:p-9 space-y-6">
+        <div className="pb-4 border-b border-ink flex items-baseline justify-between">
           <div>
-            <h1 className="font-display text-2xl leading-none">Seven Truth</h1>
-            <p className="text-xs mt-1" style={{ color: 'var(--color-ink-muted)' }}>
-              Espace interne — Thiès, Sénégal
+            <h1 className="font-display text-2xl leading-none text-ink">
+              SEVEN TRUTH
+            </h1>
+            <p className="font-mono-num text-xs text-neutral-500 mt-1">
+              ESPACE INTERNE · THIÈS, SÉNÉGAL
             </p>
           </div>
+          <span className="font-mono-num text-xs px-2 py-0.5 border border-ink">
+            ACCÈS PRIVÉ
+          </span>
         </div>
 
-        <p className="text-sm mb-6" style={{ color: 'var(--color-ink-muted)' }}>
-          Accès réservé aux membres habilités du label. Aucun compte public ne peut être créé sans invitation de l’administrateur.
+        <p className="text-sm text-neutral-700">
+          Connexion réservée aux membres du label. Les comptes sont ouverts uniquement sur invitation de l’administrateur.
         </p>
 
         <LoginFormClient />
 
-        <div
-          className="mt-6 pt-4 border-t flex items-center justify-between text-xs"
-          style={{ borderColor: 'var(--color-border)' }}
-        >
+        <div className="pt-4 border-t border-neutral-300 flex items-center justify-between text-xs">
           <Link href="/forgot-password" className="underline">
             Mot de passe oublié ?
           </Link>
-          <span style={{ color: 'var(--color-ink-subtle)' }}>
-            Fuseau Africa/Dakar
-          </span>
+          <span className="font-mono-num text-neutral-500">AFRICA/DAKAR</span>
         </div>
       </div>
     </main>
