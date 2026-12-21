@@ -11,6 +11,7 @@ if [ -f "$APP_DIR/.env.local" ]; then
   set +a
 fi
 
+export PATH="/home/falilou/.local/bin:/home/falilou/.nvm/versions/node/v24.22.1/bin:$PATH"
 export NODE_ENV=production
 export PORT=3000
 

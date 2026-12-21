@@ -74,22 +74,21 @@ void main() {
   vec2 frag = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
   vec2 center = u_rect.xy + u_rect.zw * 0.5;
   vec2 halfSize = u_rect.zw * 0.5;
-  float swell = 1.0 + u_press * 0.04 + u_hover * 0.018;
-  float d = sdRoundedBox(frag - center, halfSize * swell, u_radius);
-  if (d > 1.5) discard;
+  float d = sdRoundedBox(frag - center, halfSize, u_radius);
+  if (d > 0.0) discard;
 
-  float aa = 1.0 - smoothstep(-1.0, 1.2, d);
+  float aa = 1.0 - smoothstep(-1.2, 0.0, d);
   vec2 localUv = clamp((frag - u_rect.xy) / max(u_rect.zw, vec2(1.0)), 0.0, 1.0);
 
-  float rim = smoothstep(-5.5, -0.5, d) * (1.0 - smoothstep(-0.5, 1.2, d));
+  float rim = smoothstep(-5.0, -0.8, d) * aa;
   float distToPtr = distance(localUv, u_pointer);
-  float caustic = exp(-distToPtr * 3.2) * (0.16 + u_hover * 0.28 + u_press * 0.30);
+  float caustic = exp(-distToPtr * 3.2) * (0.14 + u_hover * 0.24 + u_press * 0.28);
 
   vec3 highlight = vec3(1.0);
   vec3 tintRim = (u_tint == 1) ? vec3(1.0, 0.85, 0.82) : vec3(0.95, 0.96, 1.0);
   vec3 finalCol = mix(tintRim, highlight, 0.68);
-  float sheen = rim * (0.52 + u_hover * 0.35 + u_press * 0.28) + caustic * 0.68;
-  float alpha = clamp(sheen, 0.0, 0.76) * aa;
+  float sheen = rim * (0.48 + u_hover * 0.32 + u_press * 0.26) + caustic * 0.62;
+  float alpha = clamp(sheen, 0.0, 0.72) * aa;
 
   outColor = vec4(finalCol * alpha, alpha);
 }`;
@@ -140,8 +139,10 @@ export function LiquidGlassProvider({
 
     const { gl, prog } = state;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const w = Math.floor(window.innerWidth * dpr);
-    const h = Math.floor(window.innerHeight * dpr);
+    const cw = canvas.clientWidth || window.innerWidth;
+    const ch = canvas.clientHeight || window.innerHeight;
+    const w = Math.max(1, Math.round(cw * dpr));
+    const h = Math.max(1, Math.round(ch * dpr));
 
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
@@ -274,11 +275,16 @@ export function LiquidGlassProvider({
     scheduleDraw();
 
     const onScrollOrResize = () => scheduleDraw();
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('scroll', onScrollOrResize, {
+      passive: true,
+      capture: true,
+    });
     window.addEventListener('resize', onScrollOrResize, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('scroll', onScrollOrResize, {
+        capture: true,
+      });
       window.removeEventListener('resize', onScrollOrResize);
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       gl.deleteProgram(prog);
@@ -347,7 +353,7 @@ export function LiquidGlassProvider({
           ref={canvasRef}
           aria-hidden="true"
           data-testid="liquid-glass-canvas"
-          className="fixed inset-0 w-full h-full pointer-events-none z-30"
+          className="fixed inset-0 w-full h-full pointer-events-none z-[25]"
         />
       )}
       {children}

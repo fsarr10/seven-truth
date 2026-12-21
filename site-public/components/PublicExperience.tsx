@@ -877,7 +877,7 @@ export function PublicExperience({
                     alt="Logo Senludo"
                     width={48}
                     height={48}
-                    className="w-11 h-11 rounded-[14px] bg-white p-1 block"
+                    className="w-12 h-12 rounded-[11px] object-cover block shrink-0"
                   />
                   <span className="font-mono-num text-xs px-3 py-1 rounded-[14px] border border-white/50 text-white">
                     Statut : {SENLUDO_SHOWCASE.status}
