@@ -70,23 +70,49 @@ body {
   }
 }
 
+@keyframes st-vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.st-vinyl-spin {
+  animation: st-vinyl-spin 18s linear infinite;
+  will-change: transform;
+}
+
 .st-marquee-track-left {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: st-marquee-left 36s linear infinite;
+  animation: st-marquee-left 20s linear infinite;
 }
 
 .st-marquee-track-right {
   display: flex;
   width: max-content;
   will-change: transform;
-  animation: st-marquee-right 38s linear infinite;
+  animation: st-marquee-right 22s linear infinite;
 }
 
-.st-marquee-wrapper:hover .st-marquee-track-left,
-.st-marquee-wrapper:hover .st-marquee-track-right {
-  animation-play-state: paused;
+@media (min-width: 768px) {
+  .st-marquee-track-left {
+    animation-duration: 34s;
+  }
+
+  .st-marquee-track-right {
+    animation-duration: 36s;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .st-marquee-wrapper:hover .st-marquee-track-left,
+  .st-marquee-wrapper:hover .st-marquee-track-right {
+    animation-play-state: paused;
+  }
 }
 
 /* Liquid Glass WebGL2 host rules */
@@ -108,7 +134,8 @@ body {
   }
 
   .st-marquee-track-left,
-  .st-marquee-track-right {
+  .st-marquee-track-right,
+  .st-vinyl-spin {
     animation: none !important;
     transform: none !important;
   }

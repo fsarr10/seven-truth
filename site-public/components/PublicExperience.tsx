@@ -626,7 +626,11 @@ export function PublicExperience({
                   </span>
 
                   {/* Static vinyl badge on tablet/mobile or reduced motion */}
-                  <div className="lg:hidden absolute bottom-3 right-3">
+                  <div
+                    className={`lg:hidden absolute bottom-3 right-3 ${
+                      prefersReducedMotion ? '' : 'st-vinyl-spin'
+                    }`}
+                  >
                     <StaticVinylDisc size={76} side="A" />
                   </div>
                 </div>
@@ -664,33 +668,43 @@ export function PublicExperience({
             >
               <div className="st-marquee-track-left gap-5">
                 {[...ABOUT_STRIP_IMAGES, ...ABOUT_STRIP_IMAGES].map(
-                  (item, idx) => (
-                    <div
-                      key={`${item.id}-${idx}`}
-                      className="shrink-0 w-[260px] sm:w-[320px] lg:w-[360px]"
-                    >
-                      <div className="rounded-[14px] overflow-hidden border border-neutral-200 aspect-[4/3] bg-neutral-100">
-                        {item.photoUrl ? (
-                          <Image
-                            src={item.photoUrl}
-                            alt={idx >= ABOUT_STRIP_IMAGES.length ? '' : item.photoAlt}
-                            width={720}
-                            height={540}
-                            sizes="(max-width: 640px) 260px, 360px"
-                            className="w-full h-full object-cover block"
-                          />
-                        ) : (
-                          <MissingPhotoBlock
-                            label={item.label}
-                            className="w-full h-full border-0"
-                          />
-                        )}
+                  (item, idx) => {
+                    const displayNum = `0${(idx % ABOUT_STRIP_IMAGES.length) + 1}`;
+                    return (
+                      <div
+                        key={`${item.id}-${idx}`}
+                        className="shrink-0 w-[260px] sm:w-[320px] lg:w-[360px] group"
+                      >
+                        <div className="relative rounded-[14px] overflow-hidden border border-neutral-200 aspect-[4/3] bg-neutral-100 transition-transform duration-300 group-hover:-translate-y-1 active:scale-[0.98]">
+                          {item.photoUrl ? (
+                            <Image
+                              src={item.photoUrl}
+                              alt={
+                                idx >= ABOUT_STRIP_IMAGES.length
+                                  ? ''
+                                  : item.photoAlt
+                              }
+                              width={720}
+                              height={540}
+                              sizes="(max-width: 640px) 260px, 360px"
+                              className="w-full h-full object-cover block transition-transform duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <MissingPhotoBlock
+                              label={item.label}
+                              className="w-full h-full border-0"
+                            />
+                          )}
+                          <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-[10px] bg-ink/80 text-white font-mono-num text-[11px] backdrop-blur-sm">
+                            {displayNum}
+                          </span>
+                        </div>
+                        <p className="mt-2.5 text-sm font-medium text-neutral-700 truncate">
+                          {item.label}
+                        </p>
                       </div>
-                      <p className="mt-2.5 text-sm font-medium text-neutral-700 truncate">
-                        {item.label}
-                      </p>
-                    </div>
-                  )
+                    );
+                  }
                 )}
               </div>
             </div>
@@ -745,24 +759,39 @@ export function PublicExperience({
             </div>
 
             <div className="grid grid-cols-1 min-[901px]:grid-cols-12 gap-8 lg:gap-12 items-start">
-              {/* Mobile: image sits ABOVE accordion */}
+              {/* Mobile: image sits ABOVE accordion with smooth transition */}
               <div className="min-[901px]:hidden">
                 <div className="rounded-[14px] overflow-hidden border border-neutral-200 aspect-[16/10] bg-neutral-100">
-                  {activeService.imageUrl ? (
-                    <Image
-                      src={activeService.imageUrl}
-                      alt={activeService.imageAlt}
-                      width={960}
-                      height={600}
-                      sizes="100vw"
-                      className="w-full h-full object-cover block"
-                    />
-                  ) : (
-                    <MissingPhotoBlock
-                      label={activeService.imagePlaceholderLabel}
-                      className="w-full h-full border-0"
-                    />
-                  )}
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeService.id}
+                      initial={
+                        prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }
+                      }
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={
+                        prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98 }
+                      }
+                      transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+                      className="w-full h-full"
+                    >
+                      {activeService.imageUrl ? (
+                        <Image
+                          src={activeService.imageUrl}
+                          alt={activeService.imageAlt}
+                          width={960}
+                          height={600}
+                          sizes="100vw"
+                          className="w-full h-full object-cover block"
+                        />
+                      ) : (
+                        <MissingPhotoBlock
+                          label={activeService.imagePlaceholderLabel}
+                          className="w-full h-full border-0"
+                        />
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               </div>
 
@@ -790,21 +819,36 @@ export function PublicExperience({
               {/* Desktop right: fixed/sticky visual changing with open service */}
               <div className="hidden min-[901px]:block min-[901px]:col-span-6 min-[901px]:sticky min-[901px]:top-24">
                 <div className="rounded-[14px] overflow-hidden border border-neutral-200 aspect-[4/3] bg-neutral-100">
-                  {activeService.imageUrl ? (
-                    <Image
-                      src={activeService.imageUrl}
-                      alt={activeService.imageAlt}
-                      width={1000}
-                      height={750}
-                      sizes="50vw"
-                      className="w-full h-full object-cover block"
-                    />
-                  ) : (
-                    <MissingPhotoBlock
-                      label={activeService.imagePlaceholderLabel}
-                      className="w-full h-full border-0"
-                    />
-                  )}
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeService.id}
+                      initial={
+                        prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }
+                      }
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={
+                        prefersReducedMotion ? undefined : { opacity: 0, scale: 0.98 }
+                      }
+                      transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+                      className="w-full h-full"
+                    >
+                      {activeService.imageUrl ? (
+                        <Image
+                          src={activeService.imageUrl}
+                          alt={activeService.imageAlt}
+                          width={1000}
+                          height={750}
+                          sizes="50vw"
+                          className="w-full h-full object-cover block"
+                        />
+                      ) : (
+                        <MissingPhotoBlock
+                          label={activeService.imagePlaceholderLabel}
+                          className="w-full h-full border-0"
+                        />
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
               </div>
             </div>
