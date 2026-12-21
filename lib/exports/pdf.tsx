@@ -1,6 +1,9 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import React from 'react';
 import {
   Document,
+  Image,
   Page,
   StyleSheet,
   Text,
@@ -157,6 +160,11 @@ const styles = StyleSheet.create({
 function PeriodReportPdfDocument({ bundle }: { bundle: PatronPeriodBundle }) {
   const { finance } = bundle;
   const generatedAt = formatDakarDateTime(new Date());
+  const logoPath = path.join(
+    process.cwd(),
+    'public/images/seven-truth-logo.png'
+  );
+  const hasLogo = fs.existsSync(logoPath);
 
   return (
     <Document
@@ -166,9 +174,16 @@ function PeriodReportPdfDocument({ bundle }: { bundle: PatronPeriodBundle }) {
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <View style={styles.brandMark}>
-            <View style={styles.logoBadge}>
-              <Text style={styles.logoBadgeText}>7T</Text>
-            </View>
+            {hasLogo ? (
+              <Image
+                src={logoPath}
+                style={{ width: 64, height: 37 }}
+              />
+            ) : (
+              <View style={styles.logoBadge}>
+                <Text style={styles.logoBadgeText}>7T</Text>
+              </View>
+            )}
             <View>
               <Text style={styles.brandTitle}>{bundle.companyName}</Text>
               <Text style={styles.brandSubtitle}>

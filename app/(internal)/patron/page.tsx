@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Download, FileText } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Download, Eye, FileText } from 'lucide-react';
 import { requirePageUser } from '@/lib/auth/session';
 import { can, DOMAIN_LABELS, type ProjectDomain } from '@/lib/permissions';
 import { ForbiddenView } from '@/components/ForbiddenView';
@@ -112,14 +112,25 @@ export default async function PatronDashboardPage({
 
   return (
     <div className="space-y-10" data-testid="patron-dashboard">
+      {/* Masthead & Read-only Banner */}
+      <div className="st-glass px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+        <span className="inline-flex items-center gap-2 font-semibold text-violet-deep">
+          <Eye className="w-4 h-4 text-violet" strokeWidth={1.5} aria-hidden={true} />
+          Lecture seule
+        </span>
+        <span className="text-neutral-500">
+          Tableau de bord direction · Aucune modification possible depuis cette vue
+        </span>
+      </div>
+
       {/* Masthead & Period Filter */}
-      <header className="pb-6 border-b border-ink flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+      <header className="pb-6 border-b border-neutral-200 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-1.5">
           <p className="font-mono-num text-xs text-neutral-500">
-            DIRECTION · LECTURE SEULE · {bundle.companyLocation.toUpperCase()}
+            DIRECTION · {bundle.companyLocation.toUpperCase()}
           </p>
-          <h1 className="font-display text-2xl md:text-3xl pt-0.5">
-            {finance.period.label.toUpperCase()}
+          <h1 className="font-display text-2xl md:text-3xl text-violet-deep pt-0.5">
+            {finance.period.label}
           </h1>
           <p className="font-mono-num text-xs text-neutral-500">
             Du {finance.period.fromIsoDate} au {finance.period.toIsoDateInclusive} (Africa/Dakar)
@@ -180,55 +191,71 @@ export default async function PatronDashboardPage({
         </div>
       </header>
 
-      {/* 1. First Impression: 3 Key Figures in Anton (Readable in 3 seconds) */}
-      <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 border-t border-l border-ink">
-        <StaggerCard className="border-r border-b border-ink p-6 bg-paper">
+      {/* 1. Four Glass KPI Cards (#4C1D95 Inter 600 + arrow + % + text) */}
+      <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StaggerCard className="st-glass p-5">
           <article data-testid="kpi-recettes" className="space-y-2">
-            <p className="font-mono-num text-xs text-neutral-500">
-              01 / RECETTES
+            <p className="text-xs font-medium text-neutral-500">
+              Recettes de la période
             </p>
-            <p className="font-display text-2xl xl:text-3xl leading-none">
+            <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none">
               {formatFcfa(finance.totalInFcfa)}
             </p>
-            <p className="font-mono-num text-xs text-neutral-700">
+            <p className="inline-flex items-center gap-1 text-xs font-medium text-status-success">
+              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden={true} />
               {finance.inChangePercent !== null
-                ? `${finance.inChangePercent >= 0 ? '+' : ''}${finance.inChangePercent}% vs période préc. (${formatFcfa(finance.prevTotalInFcfa)})`
-                : `Période préc. : ${formatFcfa(finance.prevTotalInFcfa)}`}
+                ? `${finance.inChangePercent >= 0 ? '+' : ''}${finance.inChangePercent} % vs période précédente`
+                : `Préc. : ${formatFcfa(finance.prevTotalInFcfa)}`}
             </p>
           </article>
         </StaggerCard>
 
-        <StaggerCard className="border-r border-b border-ink p-6 bg-paper">
+        <StaggerCard className="st-glass p-5">
           <article data-testid="kpi-depenses" className="space-y-2">
-            <p className="font-mono-num text-xs text-neutral-500">
-              02 / DÉPENSES
+            <p className="text-xs font-medium text-neutral-500">
+              Dépenses de la période
             </p>
-            <p className="font-display text-2xl xl:text-3xl leading-none">
+            <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none">
               {formatFcfa(finance.totalOutFcfa)}
             </p>
-            <p className="font-mono-num text-xs text-neutral-700">
+            <p className="inline-flex items-center gap-1 text-xs font-medium text-neutral-500">
+              <ArrowDownRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden={true} />
               {finance.outChangePercent !== null
-                ? `${finance.outChangePercent >= 0 ? '+' : ''}${finance.outChangePercent}% vs période préc. (${formatFcfa(finance.prevTotalOutFcfa)})`
-                : `Période préc. : ${formatFcfa(finance.prevTotalOutFcfa)}`}
+                ? `${finance.outChangePercent >= 0 ? '+' : ''}${finance.outChangePercent} % vs période précédente`
+                : `Préc. : ${formatFcfa(finance.prevTotalOutFcfa)}`}
             </p>
           </article>
         </StaggerCard>
 
-        <StaggerCard className="border-r border-b border-ink p-6 bg-neutral-50">
+        <StaggerCard className="st-glass p-5">
           <article data-testid="kpi-solde" className="space-y-2">
-            <p className="font-mono-num text-xs text-neutral-500">
-              03 / SOLDE NET
+            <p className="text-xs font-medium text-neutral-500">
+              Solde net
             </p>
             <p
-              className="font-display text-2xl xl:text-3xl leading-none"
+              className="font-sans font-semibold text-xl md:text-2xl leading-none"
               style={{
                 color: finance.netBalanceFcfa < 0 ? '#D7261E' : '#111111',
               }}
             >
               {formatFcfa(finance.netBalanceFcfa)}
             </p>
-            <p className="font-mono-num text-xs text-neutral-700">
-              Période préc. : {formatFcfa(finance.prevNetBalanceFcfa)}
+            <p className="text-xs text-neutral-500">
+              Préc. : {formatFcfa(finance.prevNetBalanceFcfa)}
+            </p>
+          </article>
+        </StaggerCard>
+
+        <StaggerCard className="st-glass p-5">
+          <article className="space-y-2">
+            <p className="text-xs font-medium text-neutral-500">
+              Sessions &amp; livrables
+            </p>
+            <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none">
+              {bundle.completedSessions.length + bundle.deliveredProjects.length}
+            </p>
+            <p className="text-xs text-neutral-500">
+              {bundle.completedSessions.length} session(s), {bundle.deliveredProjects.length} projet(s)
             </p>
           </article>
         </StaggerCard>
@@ -471,7 +498,7 @@ export default async function PatronDashboardPage({
                     <div className="font-medium">{p.title}</div>
                     <div className="text-xs text-neutral-500 mt-0.5">
                       {DOMAIN_LABELS[p.domain as ProjectDomain] ?? p.domain}
-                      {p.ownerName ? ` — ${p.ownerName}` : ''}
+                      {p.ownerName ? ` · ${p.ownerName}` : ''}
                       {p.deliveredAt
                         ? ` (${formatDakarDate(p.deliveredAt)})`
                         : ''}
@@ -495,7 +522,7 @@ export default async function PatronDashboardPage({
                 {bundle.rentalsInPeriod.slice(0, 10).map((r) => (
                   <li key={r.id} className="py-2.5 first:pt-0 last:pb-0">
                     <div className="font-medium">
-                      {r.equipmentName} — {r.renterName}
+                      {r.equipmentName} · {r.renterName}
                     </div>
                     <div className="font-mono-num text-xs text-neutral-500 mt-0.5">
                       {formatDakarDateTime(r.outAt)} ·{' '}

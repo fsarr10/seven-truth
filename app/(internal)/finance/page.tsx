@@ -83,8 +83,8 @@ export default async function FinancePage({
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left column: New transaction form */}
-        <section className="lg:col-span-5 st-panel-ink p-5">
+        {/* Left column: Opaque white transaction form (never glass/blur) */}
+        <section className="lg:col-span-5 bg-white border border-neutral-200 rounded-[16px] p-5">
           <h2 className="font-display text-xl mb-1">
             Nouvelle écriture financière
           </h2>

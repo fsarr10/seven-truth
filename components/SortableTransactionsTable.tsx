@@ -59,7 +59,7 @@ export function SortableTransactionsTable({
 
   if (sortedRows.length === 0) {
     return (
-      <div className="p-6 text-sm border border-neutral-300 bg-paper text-neutral-500">
+      <div className="p-6 text-sm rounded-[16px] border border-neutral-200 bg-white text-neutral-500">
         Aucune écriture financière ne correspond aux critères sélectionnés sur cette période.
       </div>
     );
@@ -89,14 +89,14 @@ export function SortableTransactionsTable({
         {sortedRows.map((tx) => (
           <article
             key={tx.id}
-            className="border border-ink bg-paper p-4 space-y-2"
+            className="rounded-[14px] border border-neutral-200 bg-white p-4 space-y-2"
           >
             <div className="flex items-baseline justify-between gap-2">
-              <span className="font-semibold text-base">{tx.category}</span>
+              <span className="font-semibold text-base text-ink">{tx.category}</span>
               <span
                 className="font-mono-num text-base font-bold whitespace-nowrap"
                 style={{
-                  color: tx.direction === 'in' ? '#111111' : '#D7261E',
+                  color: tx.direction === 'in' ? '#059669' : '#DC2626',
                 }}
               >
                 {tx.direction === 'in' ? '+' : '-'}
@@ -124,10 +124,8 @@ export function SortableTransactionsTable({
         ))}
       </div>
 
-      {/* Desktop Editorial Table (>= 768px) */}
-      <div
-        className="hidden md:block overflow-x-auto border border-ink"
-      >
+      {/* Desktop Opaque Table (>= 768px) */}
+      <div className="hidden md:block overflow-x-auto st-table-shell">
         <table className="st-table" data-testid="transactions-table">
           <thead>
             <tr>
@@ -214,7 +212,7 @@ export function SortableTransactionsTable({
                 </td>
                 <td>{PAYMENT_METHOD_LABELS[tx.method as PaymentMethod]}</td>
                 <td className="font-mono-num text-xs">
-                  {tx.reference ? tx.reference : '—'}
+                  {tx.reference ? tx.reference : '-'}
                   {tx.proofUrl && (
                     <div className="mt-0.5">
                       <a
@@ -232,7 +230,7 @@ export function SortableTransactionsTable({
                 <td
                   className="font-mono-num text-right font-semibold whitespace-nowrap"
                   style={{
-                    color: tx.direction === 'in' ? '#111111' : '#D7261E',
+                    color: tx.direction === 'in' ? '#059669' : '#DC2626',
                   }}
                 >
                   {tx.direction === 'in' ? '+' : '-'}

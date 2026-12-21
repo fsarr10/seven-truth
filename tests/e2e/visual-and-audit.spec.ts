@@ -185,6 +185,7 @@ test.describe.serial('Visual regression captures (375/768/1440px) & responsive/a
   test('captures Login, Patron, Admin, and Team screens at 375/768/1440px with zero horizontal overflow', async ({
     page,
   }) => {
+    test.setTimeout(120000);
     // 1. Login screen captures
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });

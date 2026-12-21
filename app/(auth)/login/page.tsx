@@ -15,16 +15,21 @@ export default async function LoginPage() {
   return (
     <main className="min-h-screen flex items-center justify-center p-5 bg-paper text-ink">
       <div className="w-full max-w-md border border-ink bg-paper p-7 md:p-9 space-y-6">
-        <div className="pb-4 border-b border-ink flex items-baseline justify-between">
+        <div className="pb-4 border-b border-ink flex items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl leading-none text-ink">
-              SEVEN TRUTH
-            </h1>
-            <p className="font-mono-num text-xs text-neutral-500 mt-1">
+            <img
+              src="/images/seven-truth-logo.png"
+              alt="Seven Truth"
+              width={140}
+              height={81}
+              className="h-11 w-auto block"
+            />
+            <h1 className="sr-only">SEVEN TRUTH</h1>
+            <p className="font-mono-num text-xs text-neutral-500 mt-1.5">
               ESPACE INTERNE · THIÈS, SÉNÉGAL
             </p>
           </div>
-          <span className="font-mono-num text-xs px-2 py-0.5 border border-ink">
+          <span className="font-mono-num text-xs px-2 py-0.5 border border-ink shrink-0">
             ACCÈS PRIVÉ
           </span>
         </div>

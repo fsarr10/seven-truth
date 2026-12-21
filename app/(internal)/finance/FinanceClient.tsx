@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { Banknote, CreditCard, Smartphone, Wallet } from 'lucide-react';
 import { ActionForm } from '@/components/ActionForm';
 import {
   createTransactionAction,
@@ -60,38 +61,69 @@ export function FinanceEntryFormClient({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label htmlFor="tx-category" className="st-label">
-            Catégorie
-          </label>
-          <select id="tx-category" name="category" className="st-select" required>
-            {categories.map((c) => (
-              <option key={c.id} value={c.label}>
-                {c.label}
-              </option>
-            ))}
-          </select>
-        </div>
+      <div>
+        <label htmlFor="tx-category" className="st-label">
+          Catégorie
+        </label>
+        <select id="tx-category" name="category" className="st-select" required>
+          {categories.map((c) => (
+            <option key={c.id} value={c.label}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </div>
 
-        <div>
-          <label htmlFor="tx-method" className="st-label">
-            Moyen de paiement
-          </label>
-          <select
-            id="tx-method"
-            name="method"
-            value={method}
-            onChange={(e) => setMethod(e.target.value as PaymentMethod)}
-            className="st-select"
-            required
-          >
-            {PAYMENT_METHODS.map((m) => (
-              <option key={m} value={m}>
-                {PAYMENT_METHOD_LABELS[m]}
-              </option>
-            ))}
-          </select>
+      <div>
+        <span className="st-label">Moyen de paiement</span>
+        <input type="hidden" name="method" value={method} />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {PAYMENT_METHODS.map((m) => {
+            const selected = method === m;
+            const Icon =
+              m === 'cash'
+                ? Banknote
+                : m === 'wave'
+                  ? Smartphone
+                  : m === 'orange_money'
+                    ? Wallet
+                    : CreditCard;
+            return (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setMethod(m)}
+                className={`p-3 rounded-[12px] border text-left transition-colors duration-fast cursor-pointer flex flex-col justify-between gap-2 min-h-[76px] bg-white ${
+                  selected
+                    ? 'border-violet ring-2 ring-violet/20'
+                    : 'border-neutral-300 hover:border-violet-light'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <Icon
+                    className={`w-5 h-5 ${
+                      selected ? 'text-violet' : 'text-neutral-500'
+                    }`}
+                    strokeWidth={1.5}
+                    aria-hidden={true}
+                  />
+                  {selected && (
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-violet-tint text-violet-deep">
+                      Choisi
+                    </span>
+                  )}
+                </div>
+                <span
+                  className={`text-xs font-semibold ${
+                    selected ? 'text-violet-deep' : 'text-ink'
+                  }`}
+                >
+                  {PAYMENT_METHOD_LABELS[m]}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

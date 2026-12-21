@@ -40,13 +40,13 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-8" data-testid="admin-dashboard">
       {/* Masthead with ONE single primary action */}
-      <header className="pb-6 border-b border-ink flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <header className="pb-6 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
           <p className="font-mono-num text-xs text-neutral-500">
             ADMINISTRATION · {finance.period.label.toUpperCase()}
           </p>
-          <h1 className="font-display text-2xl md:text-3xl pt-0.5">
-            PILOTAGE SEVEN TRUTH
+          <h1 className="font-display text-2xl md:text-3xl text-violet-deep pt-0.5">
+            Pilotage Seven Truth
           </h1>
         </div>
 
@@ -55,49 +55,49 @@ export default async function AdminDashboardPage() {
         </Link>
       </header>
 
-      {/* 3-Second Read: Key Monthly Figures */}
-      <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-ink">
-        <StaggerCard className="border-r border-b border-ink p-5 bg-paper">
-          <p className="font-mono-num text-xs text-neutral-500">01 / RECETTES</p>
-          <p className="font-display text-xl md:text-2xl leading-none mt-1.5">
+      {/* 4 Glass KPI Cards */}
+      <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StaggerCard className="st-glass p-5">
+          <p className="text-xs font-medium text-neutral-500">Recettes du mois</p>
+          <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none mt-2">
             {formatFcfa(finance.totalInFcfa)}
           </p>
-          <p className="font-mono-num text-xs text-neutral-500 mt-1.5">
+          <p className="font-mono-num text-xs text-neutral-500 mt-2">
             M-1 : {formatFcfa(finance.prevTotalInFcfa)}
           </p>
         </StaggerCard>
 
-        <StaggerCard className="border-r border-b border-ink p-5 bg-paper">
-          <p className="font-mono-num text-xs text-neutral-500">02 / DÉPENSES</p>
-          <p className="font-display text-xl md:text-2xl leading-none mt-1.5">
+        <StaggerCard className="st-glass p-5">
+          <p className="text-xs font-medium text-neutral-500">Dépenses du mois</p>
+          <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none mt-2">
             {formatFcfa(finance.totalOutFcfa)}
           </p>
-          <p className="font-mono-num text-xs text-neutral-500 mt-1.5">
+          <p className="font-mono-num text-xs text-neutral-500 mt-2">
             M-1 : {formatFcfa(finance.prevTotalOutFcfa)}
           </p>
         </StaggerCard>
 
-        <StaggerCard className="border-r border-b border-ink p-5 bg-neutral-50">
-          <p className="font-mono-num text-xs text-neutral-500">03 / SOLDE NET</p>
+        <StaggerCard className="st-glass p-5">
+          <p className="text-xs font-medium text-neutral-500">Solde net</p>
           <p
-            className="font-display text-xl md:text-2xl leading-none mt-1.5"
+            className="font-sans font-semibold text-xl md:text-2xl leading-none mt-2"
             style={{
               color: finance.netBalanceFcfa < 0 ? '#D7261E' : '#111111',
             }}
           >
             {formatFcfa(finance.netBalanceFcfa)}
           </p>
-          <p className="font-mono-num text-xs text-neutral-500 mt-1.5">
+          <p className="font-mono-num text-xs text-neutral-500 mt-2">
             M-1 : {formatFcfa(finance.prevNetBalanceFcfa)}
           </p>
         </StaggerCard>
 
-        <StaggerCard className="border-r border-b border-ink p-5 bg-paper">
-          <p className="font-mono-num text-xs text-neutral-500">04 / SESSIONS</p>
-          <p className="font-display text-xl md:text-2xl leading-none mt-1.5">
+        <StaggerCard className="st-glass p-5">
+          <p className="text-xs font-medium text-neutral-500">Sessions réalisées</p>
+          <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none mt-2">
             {totalSessions}
           </p>
-          <p className="font-mono-num text-xs text-neutral-500 mt-1.5">
+          <p className="font-mono-num text-xs text-neutral-500 mt-2">
             M-1 : {prevTotalSessions} réalisée(s)
           </p>
         </StaggerCard>

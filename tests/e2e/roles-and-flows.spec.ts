@@ -45,7 +45,11 @@ async function loginViaUi(page: Page, email: string, password: string) {
 }
 
 async function logoutViaUi(page: Page) {
-  await page.getByRole('button', { name: 'Déconnexion' }).click();
+  const logoutBtn = page.getByRole('button', { name: 'Déconnexion' });
+  if (!(await logoutBtn.isVisible())) {
+    await page.getByRole('button', { name: 'Plus de sections' }).click();
+  }
+  await logoutBtn.click();
   await page.waitForURL('**/login');
 }
 
@@ -192,7 +196,7 @@ test.describe.serial('Seven Truth E2E — All 6 Roles & Security Acceptance', ()
     // Navigate to Finance and record a new Orange Money entry
     await page.goto(`${baseUrl}/finance`);
     await page.getByLabel('Montant (FCFA entier)').fill('50000');
-    await page.getByLabel('Moyen de paiement').selectOption('orange_money');
+    await page.getByRole('button', { name: /Orange Money/i }).click();
     await page
       .getByLabel(/Référence de transaction/)
       .fill('OM-E2E-100');
@@ -204,7 +208,7 @@ test.describe.serial('Seven Truth E2E — All 6 Roles & Security Acceptance', ()
     await page.getByLabel('Client ou projet tournage').fill('Client E2E');
     await page.getByLabel('Date', { exact: true }).fill('2026-12-16');
     await page.getByLabel('Début').fill('11:00');
-    await page.getByLabel('Fin').fill('13:00');
+    await page.getByLabel('Fin', { exact: true }).fill('13:00');
     await page.getByRole('button', { name: 'Enregistrer la réservation' }).click();
     await expect(page.getByText('Réservation enregistrée.')).toBeVisible();
 
@@ -212,7 +216,7 @@ test.describe.serial('Seven Truth E2E — All 6 Roles & Security Acceptance', ()
     await page.getByLabel('Client ou projet tournage').fill('Client Conflit');
     await page.getByLabel('Date', { exact: true }).fill('2026-12-16');
     await page.getByLabel('Début').fill('12:00');
-    await page.getByLabel('Fin').fill('14:00');
+    await page.getByLabel('Fin', { exact: true }).fill('14:00');
     await page.getByRole('button', { name: 'Enregistrer la réservation' }).click();
     await expect(page.getByText(/Conflit de réservation/i)).toBeVisible();
 
