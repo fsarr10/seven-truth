@@ -3,7 +3,6 @@ node_modules/
 .local-pg/
 .storage/
 .outbox/
-site-public/
 test-results/
 playwright-report/
 .env
