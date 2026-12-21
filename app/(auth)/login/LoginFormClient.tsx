@@ -3,6 +3,7 @@
 import React, { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { loginAction } from '@/app/actions/auth-actions';
+import { GlassButton } from '@/components/liquid-glass/LiquidGlassEngine';
 
 export function LoginFormClient() {
   const router = useRouter();
@@ -70,13 +71,14 @@ export function LoginFormClient() {
         />
       </div>
 
-      <button
+      <GlassButton
         type="submit"
+        variant="red"
         disabled={isPending}
-        className="st-btn-primary w-full"
+        className="w-full"
       >
         {isPending ? 'Vérification en cours…' : 'Se connecter'}
-      </button>
+      </GlassButton>
     </form>
   );
 }

@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import Link from 'next/link';
-import * as Accordion from '@radix-ui/react-accordion';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUpRight,
@@ -12,7 +11,6 @@ import {
   Globe,
   Menu,
   MessageSquare,
-  Plus,
   Server,
   ShieldCheck,
   Smartphone,
@@ -45,9 +43,14 @@ import { setVinylPhase, vinylScrollStore } from '@/lib/vinyl-scroll-store';
 import { LenisScrollSync, PageFadeShell } from '@/components/ExperienceProviders';
 import { StaticVinylDisc } from '@/components/StaticVinylDisc';
 import {
+  GlassAccordionRow,
   GlassActionButton,
   GlassBadge,
+  GlassButton,
   GlassCard,
+  GlassCheckbox,
+  GlassInput,
+  GlassSelect,
   GlassTabs,
   LiquidGlassProvider,
 } from '@/components/liquid-glass/LiquidGlassEngine';
@@ -597,12 +600,12 @@ export function PublicExperience({
                   >
                     {HERO_CONTENT.primaryCta}
                   </GlassActionButton>
-                  <a
+                  <GlassButton
                     href="#digital"
-                    className="st-btn-outline no-underline"
+                    variant="white"
                   >
                     {HERO_CONTENT.secondaryCta}
-                  </a>
+                  </GlassButton>
                 </div>
               </div>
 
@@ -765,53 +768,23 @@ export function PublicExperience({
 
               {/* Accordion column */}
               <div className="min-[901px]:col-span-6">
-                <Accordion.Root
-                  type="single"
-                  collapsible
-                  value={openServiceId}
-                  onValueChange={(val) => {
-                    if (val) setOpenServiceId(val);
-                  }}
-                  className="border-t border-neutral-200"
-                >
-                  {SERVICES_DATA.map((service) => {
-                    const isOpen = openServiceId === service.id;
-                    return (
-                      <Accordion.Item
-                        key={service.id}
-                        value={service.id}
-                        className="border-b border-neutral-200"
-                      >
-                        <Accordion.Header>
-                          <Accordion.Trigger className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer group min-h-[60px]">
-                            <div className="flex items-baseline gap-4">
-                              <span className="font-mono-num text-xs text-vermilion font-semibold">
-                                {service.number}
-                              </span>
-                              <span className="font-display text-xl lg:text-2xl text-ink">
-                                {service.title}
-                              </span>
-                            </div>
-                            <span
-                              aria-hidden="true"
-                              className="w-9 h-9 rounded-full border border-ink inline-flex items-center justify-center shrink-0 transition-transform duration-fast ease-editorial"
-                              style={{
-                                transform: isOpen
-                                  ? 'rotate(45deg)'
-                                  : 'rotate(0deg)',
-                              }}
-                            >
-                              <Plus className="w-4 h-4" />
-                            </span>
-                          </Accordion.Trigger>
-                        </Accordion.Header>
-                        <Accordion.Content className="pb-6 pl-9 pr-4 text-base text-neutral-700 leading-relaxed">
-                          {service.summary}
-                        </Accordion.Content>
-                      </Accordion.Item>
-                    );
-                  })}
-                </Accordion.Root>
+                <div className="border-t border-neutral-200 divide-y divide-neutral-200">
+                  {SERVICES_DATA.map((service) => (
+                    <GlassAccordionRow
+                      key={service.id}
+                      isOpen={openServiceId === service.id}
+                      onToggle={() =>
+                        setOpenServiceId((prev) =>
+                          prev === service.id ? '' : service.id
+                        )
+                      }
+                      number={service.number}
+                      title={service.title}
+                    >
+                      {service.summary}
+                    </GlassAccordionRow>
+                  ))}
+                </div>
               </div>
 
               {/* Desktop right: fixed/sticky visual changing with open service */}
@@ -920,56 +893,61 @@ export function PublicExperience({
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <a
+                  <GlassButton
                     href={SENLUDO_SHOWCASE.websiteUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="st-btn-white no-underline text-sm"
+                    variant="white"
+                    className="text-sm"
                   >
                     Voir senludo.com
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                  </a>
+                  </GlassButton>
 
                   {SENLUDO_SHOWCASE.status === 'Disponible' &&
                   SENLUDO_SHOWCASE.appStoreUrl ? (
-                    <a
+                    <GlassButton
                       href={SENLUDO_SHOWCASE.appStoreUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="st-btn-white no-underline text-sm"
+                      variant="white"
+                      className="text-sm"
                     >
                       App Store
-                    </a>
+                    </GlassButton>
                   ) : (
-                    <button
+                    <GlassButton
                       type="button"
                       disabled
-                      data-testid="senludo-appstore-btn"
-                      className="st-btn-white text-sm"
+                      variant="white"
+                      testId="senludo-appstore-btn"
+                      className="text-sm opacity-80"
                     >
                       App Store : Bientôt disponible
-                    </button>
+                    </GlassButton>
                   )}
 
                   {SENLUDO_SHOWCASE.status === 'Disponible' &&
                   SENLUDO_SHOWCASE.googlePlayUrl ? (
-                    <a
+                    <GlassButton
                       href={SENLUDO_SHOWCASE.googlePlayUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="st-btn-white no-underline text-sm"
+                      variant="white"
+                      className="text-sm"
                     >
                       Google Play
-                    </a>
+                    </GlassButton>
                   ) : (
-                    <button
+                    <GlassButton
                       type="button"
                       disabled
-                      data-testid="senludo-play-btn"
-                      className="st-btn-white text-sm"
+                      variant="white"
+                      testId="senludo-play-btn"
+                      className="text-sm opacity-80"
                     >
                       Google Play : Bientôt disponible
-                    </button>
+                    </GlassButton>
                   )}
                 </div>
               </div>
@@ -1288,13 +1266,14 @@ export function PublicExperience({
                       <p className="text-base text-neutral-700">{item.specs}</p>
                     </div>
 
-                    <button
+                    <GlassButton
                       type="button"
+                      variant="white"
                       onClick={() => handleRequestGearQuote(item.name)}
-                      className="st-btn-outline text-sm w-full"
+                      className="text-sm w-full"
                     >
                       Demander un devis
-                    </button>
+                    </GlassButton>
                   </div>
                 </article>
               ))}
@@ -1321,52 +1300,26 @@ export function PublicExperience({
                 <p className="text-base text-neutral-700">
                   Les réponses officielles sont en cours de validation par l’équipe Seven Truth.
                 </p>
-                <a href="#contact" className="st-btn-accent no-underline">
+                <GlassButton href="#contact" variant="red">
                   Discutons de votre projet
-                </a>
+                </GlassButton>
               </div>
 
               <div className="min-[901px]:col-span-8">
-                <Accordion.Root
-                  type="single"
-                  collapsible
-                  value={openFaqId}
-                  onValueChange={(val) => setOpenFaqId(val)}
-                  className="border-t border-neutral-200"
-                >
-                  {FAQ_ITEMS.map((faq) => {
-                    const isOpen = openFaqId === faq.id;
-                    return (
-                      <Accordion.Item
-                        key={faq.id}
-                        value={faq.id}
-                        className="border-b border-neutral-200"
-                      >
-                        <Accordion.Header>
-                          <Accordion.Trigger className="w-full py-5 flex items-center justify-between gap-4 text-left cursor-pointer min-h-[56px]">
-                            <span className="text-base lg:text-lg font-medium text-ink">
-                              {faq.question}
-                            </span>
-                            <span
-                              aria-hidden="true"
-                              className="w-8 h-8 rounded-full border border-neutral-300 inline-flex items-center justify-center shrink-0 transition-transform duration-fast ease-editorial"
-                              style={{
-                                transform: isOpen
-                                  ? 'rotate(45deg)'
-                                  : 'rotate(0deg)',
-                              }}
-                            >
-                              <Plus className="w-4 h-4" />
-                            </span>
-                          </Accordion.Trigger>
-                        </Accordion.Header>
-                        <Accordion.Content className="pb-5 pr-8 text-base text-neutral-700">
-                          {faq.answer}
-                        </Accordion.Content>
-                      </Accordion.Item>
-                    );
-                  })}
-                </Accordion.Root>
+                <div className="border-t border-neutral-200 divide-y divide-neutral-200">
+                  {FAQ_ITEMS.map((faq) => (
+                    <GlassAccordionRow
+                      key={faq.id}
+                      isOpen={openFaqId === faq.id}
+                      onToggle={() =>
+                        setOpenFaqId((prev) => (prev === faq.id ? '' : faq.id))
+                      }
+                      title={faq.question}
+                    >
+                      {faq.answer}
+                    </GlassAccordionRow>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -1447,14 +1400,15 @@ export function PublicExperience({
                         : 'Bouton désactivé tant que le numéro officiel n’est pas validé.'}
                     </div>
                   </div>
-                  <button
+                  <GlassButton
                     type="button"
                     disabled={!SITE_META.whatsappValidated}
-                    data-testid="whatsapp-cta-btn"
-                    className="st-btn-white shrink-0"
+                    testId="whatsapp-cta-btn"
+                    variant="white"
+                    className="shrink-0"
                   >
                     Écrire sur WhatsApp
-                  </button>
+                  </GlassButton>
                 </div>
 
                 {initialContactSent && !contactConfirmed && (
@@ -1480,19 +1434,21 @@ export function PublicExperience({
                       {contactConfirmed.projectType} » a bien été préparée.
                     </p>
                     <div className="flex flex-wrap gap-3">
-                      <a
+                      <GlassButton
                         href={contactConfirmed.mailtoUrl}
-                        className="st-btn-ink no-underline text-sm"
+                        variant="dark"
+                        className="text-sm"
                       >
                         Ouvrir dans votre messagerie
-                      </a>
-                      <button
+                      </GlassButton>
+                      <GlassButton
                         type="button"
+                        variant="white"
                         onClick={() => setContactConfirmed(null)}
-                        className="st-btn-outline text-sm"
+                        className="text-sm"
                       >
                         Envoyer un autre message
-                      </button>
+                      </GlassButton>
                     </div>
                   </div>
                 ) : (
@@ -1520,15 +1476,14 @@ export function PublicExperience({
                         >
                           Nom complet
                         </label>
-                        <input
+                        <GlassInput
                           id="ct-name"
                           name="name"
                           type="text"
                           required
                           value={contactName}
-                          onChange={(e) => setContactName(e.target.value)}
+                          onChangeValue={setContactName}
                           placeholder="Votre nom"
-                          className="st-input"
                         />
                       </div>
                       <div>
@@ -1538,15 +1493,15 @@ export function PublicExperience({
                         >
                           Téléphone
                         </label>
-                        <input
+                        <GlassInput
                           id="ct-phone"
                           name="phone"
                           type="tel"
                           required
                           value={contactPhone}
-                          onChange={(e) => setContactPhone(e.target.value)}
+                          onChangeValue={setContactPhone}
                           placeholder="+221 77..."
-                          className="st-input font-mono-num"
+                          className="font-mono-num"
                         />
                       </div>
                     </div>
@@ -1555,19 +1510,18 @@ export function PublicExperience({
                       <label htmlFor="ct-type" className="st-label text-white">
                         Type de projet
                       </label>
-                      <select
+                      <GlassSelect
                         id="ct-type"
                         name="projectType"
                         value={projectType}
                         onChange={(e) => setProjectType(e.target.value)}
-                        className="st-select"
                       >
                         {PROJECT_TYPES.map((pt) => (
                           <option key={pt} value={pt}>
                             {pt}
                           </option>
                         ))}
-                      </select>
+                      </GlassSelect>
                     </div>
 
                     <div>
@@ -1586,30 +1540,29 @@ export function PublicExperience({
                       />
                     </div>
 
-                    <label className="flex items-start gap-3 text-sm text-white cursor-pointer">
-                      <input
-                        type="checkbox"
-                        name="consent"
-                        checked={consentChecked}
-                        onChange={(e) => setConsentChecked(e.target.checked)}
-                        required
-                        className="mt-1 w-4 h-4 shrink-0"
-                      />
-                      <span>
-                        J’accepte que Seven Truth utilise ces informations uniquement pour répondre à ma demande.
-                      </span>
-                    </label>
+                    <GlassCheckbox
+                      name="consent"
+                      checked={consentChecked}
+                      onChange={setConsentChecked}
+                      required
+                      label={
+                        <span>
+                          J’accepte que Seven Truth utilise ces informations uniquement pour répondre à ma demande.
+                        </span>
+                      }
+                    />
 
-                    <button
+                    <GlassButton
                       type="submit"
                       disabled={contactSubmitting}
-                      data-testid="contact-submit-btn"
-                      className="st-btn-white w-full sm:w-auto"
+                      testId="contact-submit-btn"
+                      variant="white"
+                      className="w-full sm:w-auto"
                     >
                       {contactSubmitting
                         ? 'Envoi en cours...'
                         : 'Envoyer la demande'}
-                    </button>
+                    </GlassButton>
                   </form>
                 )}
               </div>

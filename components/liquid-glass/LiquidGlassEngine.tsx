@@ -9,8 +9,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { motion } from 'motion/react';
+import { ArrowUpRight, Check, ChevronDown, Plus, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 
 interface SurfaceEntry {
   id: string;
@@ -57,12 +57,12 @@ void main() {
 const FRAG_SRC = `#version 300 es
 precision mediump float;
 uniform vec2 u_res;
-uniform vec4 u_rect; // x, y, w, h in pixels (top-left origin)
+uniform vec4 u_rect;
 uniform float u_radius;
-uniform vec2 u_pointer; // normalized 0..1 inside rect
+uniform vec2 u_pointer;
 uniform float u_hover;
 uniform float u_press;
-uniform int u_tint; // 0=clear, 1=red, 2=dark
+uniform int u_tint;
 out vec4 outColor;
 
 float sdRoundedBox(vec2 p, vec2 b, float r) {
@@ -74,24 +74,22 @@ void main() {
   vec2 frag = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y);
   vec2 center = u_rect.xy + u_rect.zw * 0.5;
   vec2 halfSize = u_rect.zw * 0.5;
-  float swell = 1.0 + u_press * 0.035 + u_hover * 0.015;
+  float swell = 1.0 + u_press * 0.04 + u_hover * 0.018;
   float d = sdRoundedBox(frag - center, halfSize * swell, u_radius);
   if (d > 1.5) discard;
 
   float aa = 1.0 - smoothstep(-1.0, 1.2, d);
   vec2 localUv = clamp((frag - u_rect.xy) / max(u_rect.zw, vec2(1.0)), 0.0, 1.0);
 
-  // Specular rim & pointer-driven caustic refraction highlight
-  float rim = smoothstep(-5.0, -0.5, d) * (1.0 - smoothstep(-0.5, 1.2, d));
+  float rim = smoothstep(-5.5, -0.5, d) * (1.0 - smoothstep(-0.5, 1.2, d));
   float distToPtr = distance(localUv, u_pointer);
-  float caustic = exp(-distToPtr * 3.4) * (0.14 + u_hover * 0.22 + u_press * 0.25);
+  float caustic = exp(-distToPtr * 3.2) * (0.16 + u_hover * 0.28 + u_press * 0.30);
 
   vec3 highlight = vec3(1.0);
-  // Draw crisp liquid specular rim & pointer-following caustic sheen over host
   vec3 tintRim = (u_tint == 1) ? vec3(1.0, 0.85, 0.82) : vec3(0.95, 0.96, 1.0);
-  vec3 finalCol = mix(tintRim, highlight, 0.65);
-  float sheen = rim * (0.48 + u_hover * 0.32 + u_press * 0.25) + caustic * 0.65;
-  float alpha = clamp(sheen, 0.0, 0.72) * aa;
+  vec3 finalCol = mix(tintRim, highlight, 0.68);
+  float sheen = rim * (0.52 + u_hover * 0.35 + u_press * 0.28) + caustic * 0.68;
+  float alpha = clamp(sheen, 0.0, 0.76) * aa;
 
   outColor = vec4(finalCol * alpha, alpha);
 }`;
@@ -112,11 +110,6 @@ function compileShader(
   return sh;
 }
 
-/**
- * Single WebGL2 Liquid Glass engine: draws all registered surfaces in one context,
- * runs springs only while moving, and stops completely at rest.
- * Falls back cleanly to CSS glass when WebGL2 is unavailable or reduced motion is active.
- */
 export function LiquidGlassProvider({
   children,
 }: {
@@ -401,32 +394,75 @@ function useLiquidGlassSurface(
   };
 }
 
-export function GlassBadge({
+/** 01. Press — GlassButton: swells under pointer, bends behind it */
+export function GlassButton({
   children,
+  variant = 'clear',
+  href,
+  target,
+  rel,
   className = '',
-}: {
-  children: React.ReactNode;
-  className?: string;
+  testId,
+  ...props
+}: React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: 'red' | 'white' | 'dark' | 'clear';
+  href?: string;
+  target?: string;
+  rel?: string;
+  testId?: string;
 }) {
-  const ref = useRef<HTMLSpanElement>(null);
+  const ref = useRef<HTMLElement>(null);
+  const tint = variant === 'red' ? 'red' : variant === 'dark' ? 'dark' : 'clear';
   const { ready, handlers } = useLiquidGlassSurface(ref, {
     radius: 14,
-    tint: 'red',
+    tint,
   });
 
+  const baseStyle =
+    variant === 'red'
+      ? 'bg-vermilion/95 text-white border-white/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_8px_20px_rgba(215,38,30,0.22)]'
+      : variant === 'dark'
+        ? 'bg-ink/95 text-white border-white/25 shadow-[inset_0_1px_1px_rgba(255,255,255,0.35),0_8px_20px_rgba(17,17,17,0.18)]'
+        : variant === 'white'
+          ? 'bg-white/95 text-ink border-white shadow-[inset_0_1px_1px_rgba(255,255,255,1),0_8px_20px_rgba(17,17,17,0.12)]'
+          : 'bg-white/75 text-ink border-neutral-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),0_6px_16px_rgba(17,17,17,0.06)]';
+
+  const classes = `relative z-20 inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-[14px] border backdrop-blur-md text-sm font-semibold cursor-pointer transition-transform duration-200 hover:scale-[1.03] active:scale-[0.95] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 ${baseStyle} ${className}`;
+
+  if (href) {
+    return (
+      <a
+        ref={ref as React.RefObject<HTMLAnchorElement>}
+        href={href}
+        target={target}
+        rel={rel}
+        data-testid={testId}
+        data-glass-host=""
+        data-glass-ready={ready ? 'true' : undefined}
+        {...handlers}
+        className={`no-underline ${classes}`}
+      >
+        {children}
+      </a>
+    );
+  }
+
   return (
-    <span
-      ref={ref}
+    <button
+      ref={ref as React.RefObject<HTMLButtonElement>}
+      data-testid={testId}
       data-glass-host=""
       data-glass-ready={ready ? 'true' : undefined}
       {...handlers}
-      className={`relative z-20 inline-flex items-center px-4 py-1.5 rounded-[14px] bg-vermilion/90 backdrop-blur-md text-white font-mono-num text-xs font-medium tracking-wide border border-white/35 shadow-[inset_0_1px_1px_rgba(255,255,255,0.55),0_6px_18px_rgba(215,38,30,0.22)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97] ${className}`}
+      {...props}
+      className={classes}
     >
       {children}
-    </span>
+    </button>
   );
 }
 
+/** 02. Merge — GlassActionButton: arrow droplet glides and melts in on press */
 export function GlassActionButton({
   href,
   children,
@@ -452,7 +488,7 @@ export function GlassActionButton({
       data-glass-host=""
       data-glass-ready={ready ? 'true' : undefined}
       {...handlers}
-      className={`group relative z-20 st-btn-accent no-underline overflow-hidden backdrop-blur-md border border-white/35 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_10px_24px_rgba(215,38,30,0.24)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.96] ${className}`}
+      className={`group relative z-20 st-btn-accent no-underline overflow-hidden backdrop-blur-md border border-white/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.65),0_10px_24px_rgba(215,38,30,0.24)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.95] ${className}`}
     >
       <span>{children}</span>
       <ArrowUpRight
@@ -463,6 +499,34 @@ export function GlassActionButton({
   );
 }
 
+/** 04. Flow — GlassBadge: frosted liquid pill */
+export function GlassBadge({
+  children,
+  className = '',
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const { ready, handlers } = useLiquidGlassSurface(ref, {
+    radius: 14,
+    tint: 'red',
+  });
+
+  return (
+    <span
+      ref={ref}
+      data-glass-host=""
+      data-glass-ready={ready ? 'true' : undefined}
+      {...handlers}
+      className={`relative z-20 inline-flex items-center px-4 py-1.5 rounded-[14px] bg-vermilion/90 backdrop-blur-md text-white font-mono-num text-xs font-medium tracking-wide border border-white/40 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_6px_18px_rgba(215,38,30,0.22)] transition-transform duration-200 hover:scale-[1.03] ${className}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** 06. Hold — GlassCard: frosted glass rim bends what slides behind */
 export function GlassCard({
   children,
   className = '',
@@ -482,13 +546,14 @@ export function GlassCard({
       data-glass-host=""
       data-glass-ready={ready ? 'true' : undefined}
       {...handlers}
-      className={`relative z-20 rounded-[14px] border border-white/80 bg-white/75 backdrop-blur-xl shadow-[0_10px_28px_rgba(17,17,17,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.01] hover:border-vermilion/40 hover:shadow-[0_16px_36px_rgba(215,38,30,0.12),inset_0_1px_0_rgba(255,255,255,1)] ${className}`}
+      className={`relative z-20 rounded-[14px] border border-white/85 bg-white/75 backdrop-blur-xl shadow-[0_10px_28px_rgba(17,17,17,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.01] hover:border-vermilion/40 hover:shadow-[0_16px_36px_rgba(215,38,30,0.12),inset_0_1px_0_rgba(255,255,255,1)] ${className}`}
     >
       {children}
     </div>
   );
 }
 
+/** 03. Travel — GlassTabs: magnifying lens slides across tabs */
 export function GlassTabs<T extends string>({
   items,
   value,
@@ -505,21 +570,18 @@ export function GlassTabs<T extends string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="relative z-20 inline-flex flex-wrap gap-1.5 p-1.5 rounded-[14px] border border-neutral-200 bg-neutral-50/90 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+      className="relative z-20 inline-flex flex-wrap gap-1.5 p-1.5 rounded-[14px] border border-neutral-200 bg-neutral-50/90 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]"
     >
-      {items.map((item) => {
-        const active = value === item.value;
-        return (
-          <GlassTabButton
-            key={item.value}
-            groupId={groupId}
-            active={active}
-            onClick={() => onChange(item.value)}
-          >
-            {item.label}
-          </GlassTabButton>
-        );
-      })}
+      {items.map((item) => (
+        <GlassTabButton
+          key={item.value}
+          groupId={groupId}
+          active={value === item.value}
+          onClick={() => onChange(item.value)}
+        >
+          {item.label}
+        </GlassTabButton>
+      ))}
     </div>
   );
 }
@@ -565,5 +627,177 @@ function GlassTabButton({
       )}
       {children}
     </button>
+  );
+}
+
+/** 09. Tick — GlassCheckbox: clear glass cap that swells when pressed + animated checkmark */
+export function GlassCheckbox({
+  name,
+  checked,
+  onChange,
+  required,
+  label,
+}: {
+  name?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  required?: boolean;
+  label: React.ReactNode;
+}) {
+  return (
+    <label className="relative flex items-start gap-3 text-sm cursor-pointer select-none">
+      <input
+        type="checkbox"
+        name={name}
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        required={required}
+        className="peer absolute left-0 top-0.5 w-5 h-5 opacity-0 cursor-pointer z-10"
+      />
+      <span
+        aria-hidden="true"
+        className={`mt-0.5 w-5 h-5 shrink-0 rounded-[6px] border backdrop-blur-md inline-flex items-center justify-center transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-white active:scale-110 ${
+          checked
+            ? 'bg-white text-vermilion border-white shadow-[0_2px_8px_rgba(17,17,17,0.18)]'
+            : 'bg-white/25 text-transparent border-white/70 hover:bg-white/40'
+        }`}
+      >
+        <Check
+          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+            checked ? 'scale-100' : 'scale-0'
+          }`}
+          strokeWidth={2.5}
+        />
+      </span>
+      <span>{label}</span>
+    </label>
+  );
+}
+
+/** 16. Type — GlassInput: field with droplet clear button that appears when text is present */
+export function GlassInput({
+  value,
+  onChangeValue,
+  className = '',
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  onChangeValue?: (val: string) => void;
+}) {
+  const hasText = typeof value === 'string' && value.length > 0;
+  return (
+    <div className="relative">
+      <input
+        value={value}
+        onChange={(e) => {
+          props.onChange?.(e);
+          onChangeValue?.(e.target.value);
+        }}
+        {...props}
+        className={`st-input pr-10 transition-shadow duration-200 ${className}`}
+      />
+      <AnimatePresence>
+        {hasText && onChangeValue && (
+          <motion.button
+            type="button"
+            aria-label="Effacer le champ"
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+            onClick={() => onChangeValue('')}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-neutral-100 hover:bg-vermilion/15 text-ink inline-flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </motion.button>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/** 10. Stretch — GlassSelect: select control with glass chevron pill */
+export function GlassSelect({
+  children,
+  className = '',
+  ...props
+}: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative">
+      <select {...props} className={`st-select appearance-none pr-10 ${className}`}>
+        {children}
+      </select>
+      <ChevronDown
+        className="w-4 h-4 text-ink/70 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2"
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
+/** 18. Expand — GlassAccordionRow: glass pill expands smoothly into a card */
+export function GlassAccordionRow({
+  isOpen,
+  onToggle,
+  number,
+  title,
+  children,
+}: {
+  isOpen: boolean;
+  onToggle: () => void;
+  number?: string;
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`rounded-[14px] border transition-all duration-200 overflow-hidden ${
+        isOpen
+          ? 'border-vermilion/40 bg-white/90 backdrop-blur-md shadow-[0_10px_28px_rgba(215,38,30,0.08)]'
+          : 'border-neutral-200 bg-neutral-50/80 hover:border-neutral-300 hover:bg-white'
+      }`}
+    >
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        onClick={onToggle}
+        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer min-h-[58px]"
+      >
+        <div className="flex items-baseline gap-3.5">
+          {number && (
+            <span className="font-mono-num text-xs text-vermilion font-semibold">
+              {number}
+            </span>
+          )}
+          <span className="font-display text-lg lg:text-xl text-ink">
+            {title}
+          </span>
+        </div>
+        <span
+          aria-hidden="true"
+          className="w-8 h-8 rounded-full border border-ink/80 inline-flex items-center justify-center shrink-0 transition-transform duration-200"
+          style={{
+            transform: isOpen ? 'rotate(45deg)' : 'rotate(0deg)',
+          }}
+        >
+          <Plus className="w-4 h-4" />
+        </span>
+      </button>
+
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="px-5 pb-5 text-base text-neutral-700 leading-relaxed">
+              {children}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

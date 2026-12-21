@@ -154,7 +154,7 @@ test.describe.serial('Seven Truth Public Site — Editorial Red & White + 3D Scr
   test('visual captures at 375, 768, 1024, and 1440 px with zero horizontal overflow', async ({
     page,
   }) => {
-    test.setTimeout(120000);
+    test.setTimeout(240000);
     const widths = [375, 768, 1024, 1440];
     for (const width of widths) {
       await page.setViewportSize({

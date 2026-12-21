@@ -31,6 +31,7 @@ import {
 } from '@/components/SortableTransactionsTable';
 import {
   GlassBadge,
+  GlassButton,
   GlassCard,
 } from '@/components/liquid-glass/LiquidGlassEngine';
 
@@ -560,22 +561,22 @@ export default async function PatronDashboardPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <a
+          <GlassButton
             href={`/api/exports/csv?${exportParams.toString()}`}
-            className="st-btn-secondary no-underline"
-            data-testid="patron-export-csv"
+            variant="clear"
+            testId="patron-export-csv"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             Télécharger CSV
-          </a>
-          <a
+          </GlassButton>
+          <GlassButton
             href={`/api/exports/pdf?${exportParams.toString()}`}
-            className="st-btn-primary no-underline"
-            data-testid="patron-export-pdf"
+            variant="red"
+            testId="patron-export-pdf"
           >
             <FileText className="w-4 h-4" aria-hidden="true" />
             Compte rendu PDF
-          </a>
+          </GlassButton>
         </div>
       </footer>
     </div>
