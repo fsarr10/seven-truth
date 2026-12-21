@@ -93,28 +93,29 @@ export const SITE_META = {
 export const NAV_LINKS = [
   { href: '#accueil', label: 'Accueil' },
   { href: '#services', label: 'Services' },
+  { href: '#digital', label: 'Digital' },
   { href: '#projets', label: 'Projets' },
-  { href: '#equipe', label: 'Équipe' },
   { href: '#location', label: 'Location' },
   { href: '#contact', label: 'Contact' },
 ];
 
 export const HERO_CONTENT = {
-  badge: 'Studio et label à Thiès',
-  titleLine1: 'Tournage, son et image',
-  titleLine2: 'à Thiès.',
+  badge: 'Studio média, label et pôle tech à Thiès',
+  titleLine1: 'Son, image et',
+  titleLine2: 'solutions digitales.',
   intro:
-    'Seven Truth réunit un studio son, un plateau vidéo et une équipe de production pour accompagner les artistes, marques et créateurs au Sénégal.',
+    'Seven Truth réunit un studio de production audiovisuelle, un label créatif et un pôle technique (Seven Truth Digital) pour concevoir vos contenus, sites web, applications mobiles et outils métiers.',
   primaryCta: 'Discutons de votre projet',
+  secondaryCta: 'Découvrir le pôle tech',
   mediaLabel: '[Vidéo hero à fournir]',
   mediaFallbackImage: '/images/room-plateau-podcast.webp',
-  mediaFallbackAlt: 'Plateau vidéo et podcast Seven Truth à Thiès',
+  mediaFallbackAlt: 'Plateau vidéo et studio de production Seven Truth à Thiès',
 };
 
 export const ABOUT_CONTENT = {
-  title: 'Un atelier de création sonore et visuelle ancré à Thiès.',
+  title: 'Un studio créatif et un atelier digital sous un même toit à Thiès.',
   paragraph:
-    'Nous concevons des productions audio et vidéo complètes, du premier enregistrement en cabine jusqu’au montage final et à l’habillage graphique. Notre équipe rassemble des techniciens, vidéastes, monteurs et créateurs qui travaillent ensemble dans un cadre direct et accessible.',
+    'Nous accompagnons les artistes, marques et entreprises sur toute la chaîne : enregistrement en studio son, tournage vidéo, montage et infographie, mais aussi développement de sites web, applications mobiles, automatisation, WhatsApp Business et IA locale pour les équipes.',
 };
 
 export const ABOUT_STRIP_IMAGES: StripImageItem[] = [
@@ -198,6 +199,16 @@ export const SERVICES_DATA: ServiceItem[] = [
     imageAlt: '',
     imagePlaceholderLabel: '[Photo à fournir : Infographie et identité visuelle]',
   },
+  {
+    id: 'web-mobile-ia',
+    number: '05',
+    title: 'Sites web, applications mobiles et IA locale',
+    summary:
+      'Développement de sites vitrines, espaces clients, applications mobiles Android et iOS, automatisation des tâches, API WhatsApp Business et assistants IA locaux pour les équipes.',
+    imageUrl: '/images/gear-cinema-pack.webp',
+    imageAlt: 'Poste de production et développement Seven Truth Digital',
+    imagePlaceholderLabel: '[Visuel pôle tech Seven Truth Digital]',
+  },
 ];
 
 export const PROJECTS_STACK: ProjectCardItem[] = [
@@ -235,7 +246,7 @@ export const PROJECTS_STACK: ProjectCardItem[] = [
     variant: 'white',
     title: '[Projet à fournir : Titre production 03]',
     summary:
-      'Emplacement réservé pour une séance photo ou identité visuelle livrée par le pôle image et infographie.',
+      'Emplacement réservé pour un projet média ou digital validé par Seven Truth (contexte client, format réalisé et livrable final).',
     tags: ['[Tag à fournir]', '[Format à fournir]'],
     clientQuote: null,
     clientAuthor: null,

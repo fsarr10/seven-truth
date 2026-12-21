@@ -72,7 +72,9 @@ test.describe.serial('Seven Truth Public Site — Editorial Red & White + 3D Scr
 
     // 1. Single H1, immediate visibility, badge & CTA
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.getByText('Studio et label à Thiès')).toBeVisible();
+    await expect(
+      page.getByText('Studio média, label et pôle tech à Thiès')
+    ).toBeVisible();
     await expect(page.getByTestId('hero-contact-cta')).toBeVisible();
 
     // 2. Strict copy rules: NO em-dashes or double-hyphens, NO invented prices
@@ -93,8 +95,8 @@ test.describe.serial('Seven Truth Public Site — Editorial Red & White + 3D Scr
     await secondService.click();
     await expect(secondService).toHaveAttribute('aria-expanded', 'true');
 
-    // 5. Testimonials: no fake cards rendered
-    await expect(page.getByTestId('testimonials-empty-state')).toBeVisible();
+    // 5. Testimonials: omitted completely until real testimonials exist
+    await expect(page.getByLabel('Témoignages clients')).toHaveCount(0);
 
     // 6. Equipment filter & quote button pre-fills contact form
     await page.getByRole('tab', { name: 'Son', exact: true }).click();

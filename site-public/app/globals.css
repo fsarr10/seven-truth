@@ -30,6 +30,7 @@
 html,
 body {
   overflow-x: clip;
+  scroll-behavior: smooth;
   background-color: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -86,6 +87,18 @@ body {
 .st-marquee-wrapper:hover .st-marquee-track-left,
 .st-marquee-wrapper:hover .st-marquee-track-right {
   animation-play-state: paused;
+}
+
+/* Liquid Glass WebGL2 host rules: CSS fallback stays solid/crisp until WebGL2 is ready */
+@layer components {
+  :where([data-glass-host]) {
+    position: relative;
+    isolation: isolate;
+  }
+}
+
+[data-glass-host][data-glass-ready="true"] {
+  background-color: transparent !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

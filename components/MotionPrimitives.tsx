@@ -10,7 +10,7 @@ export function MotionRoot({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Section switch fade (200ms, no horizontal slide).
+ * Instant section wrapper (zero artificial fade delay on route transitions).
  */
 export function PageReveal({
   children,
@@ -19,25 +19,16 @@ export function PageReveal({
   children: React.ReactNode;
   className?: string;
 }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 /**
- * Staggered card entrance (60ms stagger, 400ms duration, 8px rise).
+ * Snappy staggered card entrance (20ms stagger, 180ms duration).
  */
 export function StaggerGroup({
   children,
   className = '',
-  stagger = 0.06,
+  stagger = 0.02,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -72,11 +63,11 @@ export function StaggerCard({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 8 },
+        hidden: { opacity: 0, y: 4 },
         show: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.4, ease: EASE_EDITORIAL },
+          transition: { duration: 0.18, ease: EASE_EDITORIAL },
         },
       }}
       className={className}
@@ -103,7 +94,7 @@ export function AnimatedProgressBar({
         className="h-full origin-left rounded-full"
         initial={{ scaleX: 0 }}
         animate={{ scaleX: clamped / 100 }}
-        transition={{ duration: 0.4, ease: EASE_EDITORIAL }}
+        transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
         style={{ backgroundColor: color, width: '100%' }}
       />
     </div>

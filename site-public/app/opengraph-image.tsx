@@ -45,7 +45,7 @@ export default function OpenGraphImage() {
             fontWeight: 600,
           }}
         >
-          <span>STUDIO ET LABEL À THIÈS</span>
+          <span>STUDIO MÉDIA, LABEL ET PÔLE TECH À THIÈS</span>
           <span style={{ color: '#D7261E' }}>SÉNÉGAL</span>
         </div>
 
@@ -65,7 +65,7 @@ export default function OpenGraphImage() {
               style={{ objectFit: 'contain' }}
             />
             <div style={{ fontSize: 28, marginTop: 18, color: '#2E2E2E' }}>
-              Tournage, montage, création de contenu, infographie et matériel à Thiès
+              Son, vidéo, contenu, sites web, apps mobiles et IA locale à Thiès
             </div>
           </div>
 

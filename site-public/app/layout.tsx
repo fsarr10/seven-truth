@@ -32,11 +32,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_META.url),
   title: {
-    default: 'Seven Truth : tournage, montage et création de contenu à Thiès',
+    default: 'Seven Truth : studio média, label et solutions digitales à Thiès',
     template: '%s : Seven Truth, Thiès',
   },
   description:
-    'Label musical et studio de production à Thiès. Tournage et photo, montage, création de contenu, infographie et location de matériel.',
+    'Label musical, studio de tournage et pôle tech Seven Truth Digital à Thiès. Audio, vidéo, sites web, applications mobiles, automatisation et IA locale.',
   alternates: {
     canonical: '/',
   },
@@ -45,13 +45,13 @@ export const metadata: Metadata = {
     locale: 'fr_SN',
     url: SITE_META.url,
     siteName: 'Seven Truth',
-    title: 'Seven Truth : tournage, montage et création de contenu à Thiès',
+    title: 'Seven Truth : studio média, label et solutions digitales à Thiès',
     description:
-      'Studio et label à Thiès, Sénégal. Tournage, montage, podcast, infographie et location de matériel audiovisuel.',
+      'Studio son, plateau vidéo, création de contenu, location matériel et pôle tech Seven Truth Digital (web, mobile, automatisation, IA locale).',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Seven Truth : tournage, montage et création de contenu à Thiès',
+    title: 'Seven Truth : studio média, label et solutions digitales à Thiès',
     description:
       'Studio et label à Thiès, Sénégal. Tournage, montage, podcast, infographie et location de matériel.',
   },

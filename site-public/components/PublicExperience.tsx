@@ -44,6 +44,13 @@ import { contactFormSchema } from '@/lib/contact-schema';
 import { setVinylPhase, vinylScrollStore } from '@/lib/vinyl-scroll-store';
 import { LenisScrollSync, PageFadeShell } from '@/components/ExperienceProviders';
 import { StaticVinylDisc } from '@/components/StaticVinylDisc';
+import {
+  GlassActionButton,
+  GlassBadge,
+  GlassCard,
+  GlassTabs,
+  LiquidGlassProvider,
+} from '@/components/liquid-glass/LiquidGlassEngine';
 
 const EASE_EDITORIAL: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -144,6 +151,7 @@ export function PublicExperience({
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('#accueil');
   const [enable3DStage, setEnable3DStage] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
@@ -190,6 +198,29 @@ export function PublicExperience({
       { threshold: 0 }
     );
     io.observe(sentinel);
+    return () => io.disconnect();
+  }, []);
+
+  // Active nav section indicator via IntersectionObserver
+  useEffect(() => {
+    const ids = ['accueil', 'services', 'digital', 'projets', 'location', 'contact'];
+    const els = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (els.length === 0) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target?.id) {
+          setActiveSection(`#${visible.target.id}`);
+        }
+      },
+      { rootMargin: '-30% 0px -55% 0px', threshold: [0.05, 0.2] }
+    );
+    els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 
@@ -322,6 +353,7 @@ export function PublicExperience({
     target?.scrollIntoView({
       behavior: prefersReducedMotion ? 'auto' : 'smooth',
     });
+    window.setTimeout(() => document.getElementById('ct-name')?.focus(), 250);
   };
 
   const handleRequestDigitalService = (serviceTitle: string) => {
@@ -333,6 +365,7 @@ export function PublicExperience({
     target?.scrollIntoView({
       behavior: prefersReducedMotion ? 'auto' : 'smooth',
     });
+    window.setTimeout(() => document.getElementById('ct-name')?.focus(), 250);
   };
 
   const renderDigitalIcon = (iconKey: DigitalServiceItem['iconKey']) => {
@@ -400,8 +433,9 @@ export function PublicExperience({
 
   return (
     <PageFadeShell>
-      <LenisScrollSync />
-      {enable3DStage && <LazyVinyl3DStage />}
+      <LiquidGlassProvider>
+        <LenisScrollSync />
+        {enable3DStage && <LazyVinyl3DStage />}
 
       <div id="accueil" className="min-h-screen bg-paper text-ink relative">
         <div
@@ -439,18 +473,33 @@ export function PublicExperience({
             {/* Desktop navigation (> 900px) */}
             <nav
               aria-label="Navigation principale"
-              className="hidden min-[901px]:flex items-center gap-7 text-sm font-medium"
+              className="hidden min-[901px]:flex items-center gap-6 text-sm font-medium"
             >
-              {NAV_LINKS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="no-underline text-ink hover:text-vermilion transition-colors duration-fast"
-                >
-                  {item.label}
-                </a>
-              ))}
+              {NAV_LINKS.map((item) => {
+                const isActive = activeSection === item.href;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`py-1 no-underline transition-colors duration-fast border-b-2 ${
+                      isActive
+                        ? 'text-vermilion border-vermilion font-semibold'
+                        : 'text-ink border-transparent hover:text-vermilion'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
             </nav>
+
+            <a
+              href="#contact"
+              className="hidden min-[901px]:inline-flex st-btn-accent text-sm py-2 px-4 min-h-[40px] no-underline"
+            >
+              Votre projet
+            </a>
 
             {/* Tablet & mobile (<= 900px): round menu button top right */}
             <button
@@ -529,9 +578,7 @@ export function PublicExperience({
             <div className="grid grid-cols-1 min-[901px]:grid-cols-12 gap-8 lg:gap-12 items-center">
               {/* Left: Badge, max 2-line H1, short paragraph, primary CTA */}
               <div className="min-[901px]:col-span-6 space-y-6">
-                <span className="inline-flex items-center px-3.5 py-1.5 rounded-[14px] bg-vermilion text-white font-mono-num text-xs font-medium tracking-wide">
-                  {HERO_CONTENT.badge}
-                </span>
+                <GlassBadge>{HERO_CONTENT.badge}</GlassBadge>
 
                 <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl text-ink uppercase">
                   {HERO_CONTENT.titleLine1}
@@ -543,14 +590,18 @@ export function PublicExperience({
                   {HERO_CONTENT.intro}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-4 pt-2">
-                  <a
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <GlassActionButton
                     href="#contact"
-                    data-testid="hero-contact-cta"
-                    className="st-btn-accent no-underline"
+                    testId="hero-contact-cta"
                   >
                     {HERO_CONTENT.primaryCta}
-                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </GlassActionButton>
+                  <a
+                    href="#digital"
+                    className="st-btn-outline no-underline"
+                  >
+                    {HERO_CONTENT.secondaryCta}
                   </a>
                 </div>
               </div>
@@ -686,7 +737,7 @@ export function PublicExperience({
                 Services
               </span>
               <h2 className="font-display text-2xl lg:text-3xl text-ink uppercase">
-                Quatre pôles pour vos productions
+                Média et tech réunis
               </h2>
             </div>
 
@@ -781,6 +832,155 @@ export function PublicExperience({
                       className="w-full h-full border-0"
                     />
                   )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===============================================================
+            4B. SEVEN TRUTH DIGITAL + BLOC SENLUDO
+        =============================================================== */}
+        <section
+          id="digital"
+          className="st-section-gap border-b border-neutral-200 relative z-20 bg-paper"
+        >
+          <div className="st-container space-y-12">
+            <div className="space-y-4 max-w-2xl">
+              <GlassBadge>Services digitaux</GlassBadge>
+              <h2 className="font-display text-2xl lg:text-3xl text-ink uppercase">
+                Seven Truth Digital
+              </h2>
+              <p className="text-base text-neutral-700">
+                {DIGITAL_INTRO}
+              </p>
+            </div>
+
+            {/* 7 Digital Services Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {DIGITAL_SERVICES_DATA.map((srv) => (
+                <GlassCard
+                  key={srv.id}
+                  className="hover:border-ink p-6 flex flex-col justify-between gap-5"
+                >
+                  <div className="space-y-3">
+                    <div className="w-10 h-10 rounded-[14px] border border-neutral-200 bg-paper inline-flex items-center justify-center">
+                      {renderDigitalIcon(srv.iconKey)}
+                    </div>
+                    <h3 className="font-semibold text-base text-ink">
+                      {srv.title}
+                    </h3>
+                    <p className="text-sm text-neutral-700">
+                      {srv.description}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleRequestDigitalService(srv.title)}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-vermilion hover:underline text-left cursor-pointer min-h-[44px]"
+                  >
+                    Parler de ce service
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </GlassCard>
+              ))}
+            </div>
+
+            {/* Senludo Red Showcase Block */}
+            <div
+              data-testid="senludo-block"
+              className="rounded-[14px] bg-vermilion text-white p-6 sm:p-10 lg:p-12 grid grid-cols-1 min-[901px]:grid-cols-12 gap-8 items-center"
+            >
+              <div className="min-[901px]:col-span-7 space-y-5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <img
+                    src={SENLUDO_SHOWCASE.logoUrl}
+                    alt="Logo Senludo"
+                    width={48}
+                    height={48}
+                    className="w-11 h-11 rounded-[14px] bg-white p-1 block"
+                  />
+                  <span className="font-mono-num text-xs px-3 py-1 rounded-[14px] border border-white/50 text-white">
+                    Statut : {SENLUDO_SHOWCASE.status}
+                  </span>
+                </div>
+
+                <h3 className="font-display text-2xl lg:text-3xl text-white uppercase">
+                  {SENLUDO_SHOWCASE.title}
+                </h3>
+
+                <p className="text-base text-white/95 max-w-xl">
+                  {SENLUDO_SHOWCASE.description}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <a
+                    href={SENLUDO_SHOWCASE.websiteUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="st-btn-white no-underline text-sm"
+                  >
+                    Voir senludo.com
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </a>
+
+                  {SENLUDO_SHOWCASE.status === 'Disponible' &&
+                  SENLUDO_SHOWCASE.appStoreUrl ? (
+                    <a
+                      href={SENLUDO_SHOWCASE.appStoreUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="st-btn-white no-underline text-sm"
+                    >
+                      App Store
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      data-testid="senludo-appstore-btn"
+                      className="st-btn-white text-sm"
+                    >
+                      App Store : Bientôt disponible
+                    </button>
+                  )}
+
+                  {SENLUDO_SHOWCASE.status === 'Disponible' &&
+                  SENLUDO_SHOWCASE.googlePlayUrl ? (
+                    <a
+                      href={SENLUDO_SHOWCASE.googlePlayUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="st-btn-white no-underline text-sm"
+                    >
+                      Google Play
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      data-testid="senludo-play-btn"
+                      className="st-btn-white text-sm"
+                    >
+                      Google Play : Bientôt disponible
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="min-[901px]:col-span-5 flex justify-center">
+                <div className="w-[240px] sm:w-[260px] rounded-[28px] border-4 border-white/85 bg-ink overflow-hidden p-1.5">
+                  <div className="rounded-[20px] overflow-hidden aspect-[9/19] bg-ink">
+                    <Image
+                      src={SENLUDO_SHOWCASE.screenshotUrl}
+                      alt={SENLUDO_SHOWCASE.screenshotAlt}
+                      width={520}
+                      height={1100}
+                      sizes="260px"
+                      className="w-full h-full object-cover object-top block"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -912,25 +1112,25 @@ export function PublicExperience({
         </section>
 
         {/* ===============================================================
-            6. TÉMOIGNAGES (DOUBLE BANDE INVERSE — AUCUNE FAUSSE CARTE)
+            6. TÉMOIGNAGES (AFFICHÉE UNIQUEMENT LORSQUE DES AVIS RÉELS EXISTENT)
         =============================================================== */}
-        <section
-          aria-label="Témoignages clients"
-          className="st-section-gap border-b border-neutral-200 relative z-20 bg-neutral-50"
-        >
-          <div className="st-container space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="space-y-2">
-                <span className="font-mono-num text-xs text-vermilion font-semibold uppercase tracking-wider">
-                  Témoignages
-                </span>
-                <h2 className="font-display text-2xl lg:text-3xl text-ink uppercase">
-                  Retours de clients
-                </h2>
+        {REAL_TESTIMONIALS.length > 0 && (
+          <section
+            aria-label="Témoignages clients"
+            className="st-section-gap border-b border-neutral-200 relative z-20 bg-neutral-50"
+          >
+            <div className="st-container space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-2">
+                  <span className="font-mono-num text-xs text-vermilion font-semibold uppercase tracking-wider">
+                    Témoignages
+                  </span>
+                  <h2 className="font-display text-2xl lg:text-3xl text-ink uppercase">
+                    Retours de clients
+                  </h2>
+                </div>
               </div>
-            </div>
 
-            {REAL_TESTIMONIALS.length > 0 ? (
               <div className="space-y-5 st-marquee-wrapper overflow-hidden">
                 <div className="st-marquee-track-left gap-5">
                   {[...REAL_TESTIMONIALS, ...REAL_TESTIMONIALS].map((t, idx) => (
@@ -1010,21 +1210,9 @@ export function PublicExperience({
                   ))}
                 </div>
               </div>
-            ) : (
-              <div
-                data-testid="testimonials-empty-state"
-                className="rounded-[14px] border border-neutral-200 bg-paper p-8 text-center space-y-2"
-              >
-                <span className="st-placeholder-tag">
-                  [Témoignages clients réels à fournir]
-                </span>
-                <p className="text-base text-neutral-700 max-w-xl mx-auto">
-                  Aucun témoignage fictif n’est affiché ici. Les avis authentiques des artistes et partenaires apparaîtront dès leur validation.
-                </p>
-              </div>
-            )}
-          </div>
-        </section>
+            </div>
+          </section>
+        )}
 
         {/* ===============================================================
             7. LOCATION DE MATÉRIEL (SANS PRIX INVENTÉS, BOUTON DEVIS -> CONTACT)
@@ -1044,33 +1232,17 @@ export function PublicExperience({
                 </h2>
               </div>
 
-              <div
-                role="tablist"
-                aria-label="Filtrer le matériel par catégorie"
-                className="flex flex-wrap gap-2"
-              >
-                {(['all', 'son', 'image', 'lumiere', 'sono'] as const).map(
-                  (cat) => {
-                    const active = gearCategory === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setGearCategory(cat)}
-                        className={
-                          active
-                            ? 'st-btn-ink text-sm py-2 px-4'
-                            : 'st-btn-outline text-sm py-2 px-4'
-                        }
-                      >
-                        {GEAR_CATEGORY_LABELS[cat]}
-                      </button>
-                    );
-                  }
+              <GlassTabs
+                ariaLabel="Filtrer le matériel par catégorie"
+                value={gearCategory}
+                onChange={setGearCategory}
+                items={(['all', 'son', 'image', 'lumiere', 'sono'] as const).map(
+                  (cat) => ({
+                    value: cat,
+                    label: GEAR_CATEGORY_LABELS[cat],
+                  })
                 )}
-              </div>
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1121,157 +1293,6 @@ export function PublicExperience({
                   </div>
                 </article>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ===============================================================
-            7B. SEVEN TRUTH DIGITAL + BLOC SENLUDO
-        =============================================================== */}
-        <section
-          id="digital"
-          className="st-section-gap border-b border-neutral-200 relative z-20 bg-paper"
-        >
-          <div className="st-container space-y-12">
-            <div className="space-y-4 max-w-2xl">
-              <span className="inline-flex items-center px-3.5 py-1.5 rounded-[14px] bg-vermilion text-white font-mono-num text-xs font-medium tracking-wide">
-                Services digitaux
-              </span>
-              <h2 className="font-display text-2xl lg:text-3xl text-ink uppercase">
-                Seven Truth Digital
-              </h2>
-              <p className="text-base text-neutral-700 line-clamp-2">
-                {DIGITAL_INTRO}
-              </p>
-            </div>
-
-            {/* 7 Digital Services Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {DIGITAL_SERVICES_DATA.map((srv) => (
-                <article
-                  key={srv.id}
-                  className="rounded-[14px] border border-neutral-200 bg-paper p-6 flex flex-col justify-between gap-5"
-                >
-                  <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-[14px] border border-neutral-200 bg-neutral-50 inline-flex items-center justify-center">
-                      {renderDigitalIcon(srv.iconKey)}
-                    </div>
-                    <h3 className="font-semibold text-base text-ink">
-                      {srv.title}
-                    </h3>
-                    <p className="text-sm text-neutral-700 line-clamp-2">
-                      {srv.description}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleRequestDigitalService(srv.title)}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-vermilion hover:underline text-left cursor-pointer min-h-[44px]"
-                  >
-                    Parler de ce service
-                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </article>
-              ))}
-            </div>
-
-            {/* Senludo Red Showcase Block */}
-            <div
-              data-testid="senludo-block"
-              className="rounded-[14px] bg-vermilion text-white p-6 sm:p-10 lg:p-12 grid grid-cols-1 min-[901px]:grid-cols-12 gap-8 items-center"
-            >
-              <div className="min-[901px]:col-span-7 space-y-5">
-                <div className="flex flex-wrap items-center gap-3">
-                  <img
-                    src={SENLUDO_SHOWCASE.logoUrl}
-                    alt="Logo Senludo"
-                    width={48}
-                    height={48}
-                    className="w-11 h-11 rounded-[14px] bg-white p-1 block"
-                  />
-                  <span className="font-mono-num text-xs px-3 py-1 rounded-[14px] border border-white/50 text-white">
-                    Statut : {SENLUDO_SHOWCASE.status}
-                  </span>
-                </div>
-
-                <h3 className="font-display text-2xl lg:text-3xl text-white uppercase">
-                  {SENLUDO_SHOWCASE.title}
-                </h3>
-
-                <p className="text-base text-white/95 max-w-xl">
-                  {SENLUDO_SHOWCASE.description}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <a
-                    href={SENLUDO_SHOWCASE.websiteUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="st-btn-white no-underline text-sm"
-                  >
-                    Voir senludo.com
-                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                  </a>
-
-                  {SENLUDO_SHOWCASE.status === 'Disponible' &&
-                  SENLUDO_SHOWCASE.appStoreUrl ? (
-                    <a
-                      href={SENLUDO_SHOWCASE.appStoreUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="st-btn-white no-underline text-sm"
-                    >
-                      App Store
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled
-                      data-testid="senludo-appstore-btn"
-                      className="st-btn-white text-sm"
-                    >
-                      App Store : Bientôt disponible
-                    </button>
-                  )}
-
-                  {SENLUDO_SHOWCASE.status === 'Disponible' &&
-                  SENLUDO_SHOWCASE.googlePlayUrl ? (
-                    <a
-                      href={SENLUDO_SHOWCASE.googlePlayUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="st-btn-white no-underline text-sm"
-                    >
-                      Google Play
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled
-                      data-testid="senludo-play-btn"
-                      className="st-btn-white text-sm"
-                    >
-                      Google Play : Bientôt disponible
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="min-[901px]:col-span-5 flex justify-center">
-                <div className="w-[240px] sm:w-[260px] rounded-[28px] border-4 border-white/85 bg-ink overflow-hidden p-1.5">
-                  <div className="rounded-[20px] overflow-hidden aspect-[9/19] bg-ink">
-                    <Image
-                      src={SENLUDO_SHOWCASE.screenshotUrl}
-                      alt={SENLUDO_SHOWCASE.screenshotAlt}
-                      width={520}
-                      height={1100}
-                      sizes="260px"
-                      className="w-full h-full object-cover object-top block"
-                    />
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </section>
@@ -1606,7 +1627,7 @@ export function PublicExperience({
                   className="h-14 lg:h-16 w-auto block"
                 />
                 <p className="text-sm text-neutral-500">
-                  Studio et label musical à Thiès, Sénégal.
+                  Studio média, label et solutions digitales à Thiès, Sénégal.
                 </p>
               </div>
 
@@ -1643,6 +1664,7 @@ export function PublicExperience({
           </div>
         </footer>
       </div>
+      </LiquidGlassProvider>
     </PageFadeShell>
   );
 }

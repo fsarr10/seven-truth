@@ -29,6 +29,10 @@ import {
   SortableTransactionsTable,
   type SerializedTransactionRow,
 } from '@/components/SortableTransactionsTable';
+import {
+  GlassBadge,
+  GlassCard,
+} from '@/components/liquid-glass/LiquidGlassEngine';
 
 const PRESET_OPTIONS: Array<{ value: PeriodPreset; label: string }> = [
   { value: 'today', label: "Aujourd'hui" },
@@ -114,10 +118,10 @@ export default async function PatronDashboardPage({
     <div className="space-y-10" data-testid="patron-dashboard">
       {/* Masthead & Read-only Banner */}
       <div className="st-glass px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
-        <span className="inline-flex items-center gap-2 font-semibold text-violet-deep">
-          <Eye className="w-4 h-4 text-violet" strokeWidth={1.5} aria-hidden={true} />
+        <GlassBadge>
+          <Eye className="w-3.5 h-3.5 mr-1.5" strokeWidth={1.5} aria-hidden={true} />
           Lecture seule
-        </span>
+        </GlassBadge>
         <span className="text-neutral-500">
           Tableau de bord direction · Aucune modification possible depuis cette vue
         </span>
@@ -191,73 +195,81 @@ export default async function PatronDashboardPage({
         </div>
       </header>
 
-      {/* 1. Four Glass KPI Cards (#4C1D95 Inter 600 + arrow + % + text) */}
+      {/* 1. Four Liquid Glass KPI Cards */}
       <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StaggerCard className="st-glass p-5">
-          <article data-testid="kpi-recettes" className="space-y-2">
-            <p className="text-xs font-medium text-neutral-500">
-              Recettes de la période
-            </p>
-            <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none">
-              {formatFcfa(finance.totalInFcfa)}
-            </p>
-            <p className="inline-flex items-center gap-1 text-xs font-medium text-status-success">
-              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden={true} />
-              {finance.inChangePercent !== null
-                ? `${finance.inChangePercent >= 0 ? '+' : ''}${finance.inChangePercent} % vs période précédente`
-                : `Préc. : ${formatFcfa(finance.prevTotalInFcfa)}`}
-            </p>
-          </article>
+        <StaggerCard>
+          <GlassCard className="p-5">
+            <article data-testid="kpi-recettes" className="space-y-2">
+              <p className="text-xs font-medium text-neutral-500">
+                Recettes de la période
+              </p>
+              <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none">
+                {formatFcfa(finance.totalInFcfa)}
+              </p>
+              <p className="inline-flex items-center gap-1 text-xs font-medium text-status-success">
+                <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden={true} />
+                {finance.inChangePercent !== null
+                  ? `${finance.inChangePercent >= 0 ? '+' : ''}${finance.inChangePercent} % vs période précédente`
+                  : `Préc. : ${formatFcfa(finance.prevTotalInFcfa)}`}
+              </p>
+            </article>
+          </GlassCard>
         </StaggerCard>
 
-        <StaggerCard className="st-glass p-5">
-          <article data-testid="kpi-depenses" className="space-y-2">
-            <p className="text-xs font-medium text-neutral-500">
-              Dépenses de la période
-            </p>
-            <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none">
-              {formatFcfa(finance.totalOutFcfa)}
-            </p>
-            <p className="inline-flex items-center gap-1 text-xs font-medium text-neutral-500">
-              <ArrowDownRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden={true} />
-              {finance.outChangePercent !== null
-                ? `${finance.outChangePercent >= 0 ? '+' : ''}${finance.outChangePercent} % vs période précédente`
-                : `Préc. : ${formatFcfa(finance.prevTotalOutFcfa)}`}
-            </p>
-          </article>
+        <StaggerCard>
+          <GlassCard className="p-5">
+            <article data-testid="kpi-depenses" className="space-y-2">
+              <p className="text-xs font-medium text-neutral-500">
+                Dépenses de la période
+              </p>
+              <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none">
+                {formatFcfa(finance.totalOutFcfa)}
+              </p>
+              <p className="inline-flex items-center gap-1 text-xs font-medium text-neutral-500">
+                <ArrowDownRight className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden={true} />
+                {finance.outChangePercent !== null
+                  ? `${finance.outChangePercent >= 0 ? '+' : ''}${finance.outChangePercent} % vs période précédente`
+                  : `Préc. : ${formatFcfa(finance.prevTotalOutFcfa)}`}
+              </p>
+            </article>
+          </GlassCard>
         </StaggerCard>
 
-        <StaggerCard className="st-glass p-5">
-          <article data-testid="kpi-solde" className="space-y-2">
-            <p className="text-xs font-medium text-neutral-500">
-              Solde net
-            </p>
-            <p
-              className="font-sans font-semibold text-xl md:text-2xl leading-none"
-              style={{
-                color: finance.netBalanceFcfa < 0 ? '#D7261E' : '#111111',
-              }}
-            >
-              {formatFcfa(finance.netBalanceFcfa)}
-            </p>
-            <p className="text-xs text-neutral-500">
-              Préc. : {formatFcfa(finance.prevNetBalanceFcfa)}
-            </p>
-          </article>
+        <StaggerCard>
+          <GlassCard className="p-5">
+            <article data-testid="kpi-solde" className="space-y-2">
+              <p className="text-xs font-medium text-neutral-500">
+                Solde net
+              </p>
+              <p
+                className="font-sans font-semibold text-xl md:text-2xl leading-none"
+                style={{
+                  color: finance.netBalanceFcfa < 0 ? '#D7261E' : '#111111',
+                }}
+              >
+                {formatFcfa(finance.netBalanceFcfa)}
+              </p>
+              <p className="text-xs text-neutral-500">
+                Préc. : {formatFcfa(finance.prevNetBalanceFcfa)}
+              </p>
+            </article>
+          </GlassCard>
         </StaggerCard>
 
-        <StaggerCard className="st-glass p-5">
-          <article className="space-y-2">
-            <p className="text-xs font-medium text-neutral-500">
-              Sessions &amp; livrables
-            </p>
-            <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none">
-              {bundle.completedSessions.length + bundle.deliveredProjects.length}
-            </p>
-            <p className="text-xs text-neutral-500">
-              {bundle.completedSessions.length} session(s), {bundle.deliveredProjects.length} projet(s)
-            </p>
-          </article>
+        <StaggerCard>
+          <GlassCard className="p-5">
+            <article className="space-y-2">
+              <p className="text-xs font-medium text-neutral-500">
+                Sessions &amp; livrables
+              </p>
+              <p className="font-sans font-semibold text-xl md:text-2xl text-violet-deep leading-none">
+                {bundle.completedSessions.length + bundle.deliveredProjects.length}
+              </p>
+              <p className="text-xs text-neutral-500">
+                {bundle.completedSessions.length} session(s), {bundle.deliveredProjects.length} projet(s)
+              </p>
+            </article>
+          </GlassCard>
         </StaggerCard>
       </StaggerGroup>
 

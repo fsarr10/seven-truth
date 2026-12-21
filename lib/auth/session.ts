@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { headers, cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { NextResponse } from 'next/server';
@@ -29,7 +30,7 @@ export interface AuthenticatedUser extends PermissionUser {
  * Resolves the currently authenticated user directly verified against Neon's `sessions` and `users` tables.
  * If the user was deactivated (`active = false`), returns `null` immediately.
  */
-export async function getSessionUser(): Promise<AuthenticatedUser | null> {
+export const getSessionUser = cache(async (): Promise<AuthenticatedUser | null> => {
   const cookieStore = await cookies();
   const rawToken =
     cookieStore.get(SESSION_COOKIE_NAME)?.value ??
@@ -62,7 +63,7 @@ export async function getSessionUser(): Promise<AuthenticatedUser | null> {
   const u = rows[0];
   if (!u || !u.active) return null;
   return u;
-}
+});
 
 export async function requirePageUser(): Promise<AuthenticatedUser> {
   const user = await getSessionUser();

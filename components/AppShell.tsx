@@ -24,6 +24,7 @@ import { can, ROLE_LABELS, type PermissionUser } from '@/lib/permissions';
 import { logoutAction } from '@/app/actions/auth-actions';
 import { EASE_EDITORIAL, MotionRoot, PageReveal } from './MotionPrimitives';
 import { EditorialToastProvider } from './ui/ModalAndToast';
+import { LiquidGlassProvider } from './liquid-glass/LiquidGlassEngine';
 
 interface NavEntry {
   href: string;
@@ -142,7 +143,8 @@ export function AppShell({
 
   return (
     <MotionRoot>
-      <EditorialToastProvider>
+      <LiquidGlassProvider>
+        <EditorialToastProvider>
         <div className="min-h-screen flex bg-paper text-ink">
           {/* ===============================================================
               DESKTOP (>=1024px) & TABLET (640px-1023px) GLASS SIDEBAR
@@ -411,6 +413,7 @@ export function AppShell({
           )}
         </div>
       </EditorialToastProvider>
+      </LiquidGlassProvider>
     </MotionRoot>
   );
 }
