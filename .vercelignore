@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.local-pg/
+.storage/
+.outbox/
+site-public/
+test-results/
+playwright-report/
+.env
+.env*.local
+.cloudflared-tunnel.log
