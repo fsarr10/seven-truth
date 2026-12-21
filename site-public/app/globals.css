@@ -89,16 +89,12 @@ body {
   animation-play-state: paused;
 }
 
-/* Liquid Glass WebGL2 host rules: CSS fallback stays solid/crisp until WebGL2 is ready */
+/* Liquid Glass WebGL2 host rules */
 @layer components {
   :where([data-glass-host]) {
     position: relative;
     isolation: isolate;
   }
-}
-
-[data-glass-host][data-glass-ready="true"] {
-  background-color: transparent !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

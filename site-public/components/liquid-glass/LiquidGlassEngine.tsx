@@ -85,23 +85,12 @@ void main() {
   float distToPtr = distance(localUv, u_pointer);
   float caustic = exp(-distToPtr * 3.4) * (0.14 + u_hover * 0.22 + u_press * 0.25);
 
-  vec3 baseCol = vec3(1.0);
-  float baseAlpha = 0.0;
-
-  if (u_tint == 1) {
-    baseCol = vec3(0.843, 0.149, 0.118); // #D7261E
-    baseAlpha = 0.90;
-  } else if (u_tint == 2) {
-    baseCol = vec3(0.067, 0.067, 0.067); // #111111
-    baseAlpha = 0.90;
-  } else {
-    baseCol = vec3(0.98, 0.98, 0.98);
-    baseAlpha = 0.68;
-  }
-
   vec3 highlight = vec3(1.0);
-  vec3 finalCol = mix(baseCol, highlight, clamp(rim * 0.42 + caustic * 0.55, 0.0, 0.65));
-  float alpha = clamp(baseAlpha + rim * 0.18 + caustic * 0.12, 0.0, 1.0) * aa;
+  // Draw crisp liquid specular rim & pointer-following caustic sheen over host
+  vec3 tintRim = (u_tint == 1) ? vec3(1.0, 0.85, 0.82) : vec3(0.95, 0.96, 1.0);
+  vec3 finalCol = mix(tintRim, highlight, 0.65);
+  float sheen = rim * (0.48 + u_hover * 0.32 + u_press * 0.25) + caustic * 0.65;
+  float alpha = clamp(sheen, 0.0, 0.72) * aa;
 
   outColor = vec4(finalCol * alpha, alpha);
 }`;
@@ -364,7 +353,7 @@ export function LiquidGlassProvider({
           ref={canvasRef}
           aria-hidden="true"
           data-testid="liquid-glass-canvas"
-          className="fixed inset-0 w-full h-full pointer-events-none z-10"
+          className="fixed inset-0 w-full h-full pointer-events-none z-30"
         />
       )}
       {children}
