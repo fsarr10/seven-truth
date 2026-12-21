@@ -10,6 +10,7 @@ import React, {
   useState,
 } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { motion } from 'motion/react';
 
 interface SurfaceEntry {
   id: string;
@@ -419,7 +420,7 @@ export function GlassBadge({
       data-glass-host=""
       data-glass-ready={ready ? 'true' : undefined}
       {...handlers}
-      className={`relative z-20 inline-flex items-center px-3.5 py-1.5 rounded-[14px] bg-vermilion text-white font-mono-num text-xs font-medium tracking-wide ${className}`}
+      className={`relative z-20 inline-flex items-center px-4 py-1.5 rounded-[14px] bg-vermilion/90 backdrop-blur-md text-white font-mono-num text-xs font-medium tracking-wide border border-white/35 shadow-[inset_0_1px_1px_rgba(255,255,255,0.55),0_6px_18px_rgba(215,38,30,0.22)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97] ${className}`}
     >
       {children}
     </span>
@@ -451,11 +452,11 @@ export function GlassActionButton({
       data-glass-host=""
       data-glass-ready={ready ? 'true' : undefined}
       {...handlers}
-      className={`group relative z-20 st-btn-accent no-underline overflow-hidden ${className}`}
+      className={`group relative z-20 st-btn-accent no-underline overflow-hidden backdrop-blur-md border border-white/35 shadow-[inset_0_1px_1px_rgba(255,255,255,0.6),0_10px_24px_rgba(215,38,30,0.24)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.96] ${className}`}
     >
       <span>{children}</span>
       <ArrowUpRight
-        className="w-4 h-4 transition-transform duration-fast ease-editorial group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="w-4 h-4 transition-all duration-200 ease-out group-hover:translate-x-1 group-hover:-translate-y-0.5 group-active:scale-0 group-active:opacity-0"
         aria-hidden="true"
       />
     </a>
@@ -481,7 +482,7 @@ export function GlassCard({
       data-glass-host=""
       data-glass-ready={ready ? 'true' : undefined}
       {...handlers}
-      className={`relative z-20 rounded-[14px] border border-neutral-200 bg-neutral-50 transition-colors duration-fast ${className}`}
+      className={`relative z-20 rounded-[14px] border border-white/80 bg-white/75 backdrop-blur-xl shadow-[0_10px_28px_rgba(17,17,17,0.06),inset_0_1px_0_rgba(255,255,255,0.95)] transition-all duration-200 hover:-translate-y-0.5 hover:scale-[1.01] hover:border-vermilion/40 hover:shadow-[0_16px_36px_rgba(215,38,30,0.12),inset_0_1px_0_rgba(255,255,255,1)] ${className}`}
     >
       {children}
     </div>
@@ -499,17 +500,19 @@ export function GlassTabs<T extends string>({
   onChange: (val: T) => void;
   ariaLabel: string;
 }) {
+  const groupId = useId();
   return (
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className="relative z-20 inline-flex flex-wrap gap-2 p-1.5 rounded-[14px] border border-neutral-200 bg-neutral-50"
+      className="relative z-20 inline-flex flex-wrap gap-1.5 p-1.5 rounded-[14px] border border-neutral-200 bg-neutral-50/90 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
     >
       {items.map((item) => {
         const active = value === item.value;
         return (
           <GlassTabButton
             key={item.value}
+            groupId={groupId}
             active={active}
             onClick={() => onChange(item.value)}
           >
@@ -522,10 +525,12 @@ export function GlassTabs<T extends string>({
 }
 
 function GlassTabButton({
+  groupId,
   active,
   onClick,
   children,
 }: {
+  groupId: string;
   active: boolean;
   onClick: () => void;
   children: React.ReactNode;
@@ -546,12 +551,18 @@ function GlassTabButton({
       data-glass-ready={ready ? 'true' : undefined}
       onClick={onClick}
       {...handlers}
-      className={`relative z-20 min-h-[40px] px-4 py-1.5 rounded-[12px] text-sm font-medium cursor-pointer transition-colors duration-fast ${
-        active
-          ? 'bg-ink text-white'
-          : 'bg-transparent text-ink hover:bg-neutral-100'
+      className={`relative z-20 min-h-[40px] px-4 py-1.5 rounded-[12px] text-sm font-medium cursor-pointer transition-colors duration-200 ${
+        active ? 'text-white' : 'text-ink hover:text-vermilion'
       }`}
     >
+      {active && (
+        <motion.span
+          layoutId={`glass-lens-${groupId}`}
+          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+          className="absolute inset-0 rounded-[12px] bg-ink shadow-[0_4px_14px_rgba(17,17,17,0.22),inset_0_1px_0_rgba(255,255,255,0.25)] -z-10"
+          aria-hidden="true"
+        />
+      )}
       {children}
     </button>
   );

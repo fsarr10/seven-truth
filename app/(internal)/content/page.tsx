@@ -89,7 +89,7 @@ export default async function ContentCalendarPage() {
                 </div>
                 <div>
                   <label htmlFor="post-time" className="st-label">
-                    Heure (Dakar)
+                    Heure (Thiès · UTC+0)
                   </label>
                   <input
                     id="post-time"

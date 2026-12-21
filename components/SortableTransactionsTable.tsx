@@ -135,7 +135,7 @@ export function SortableTransactionsTable({
                   onClick={() => toggleSort('occurredAt')}
                   className="inline-flex items-center gap-1 font-semibold cursor-pointer"
                 >
-                  Date (Dakar)
+                  Date (Thiès)
                   <ArrowUpDown className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </th>

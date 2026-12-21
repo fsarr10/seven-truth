@@ -13,8 +13,8 @@ export default async function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-5 bg-paper text-ink">
-      <div className="w-full max-w-md border border-ink bg-paper p-7 md:p-9 space-y-6">
+    <main className="min-h-screen flex items-center justify-center p-5 text-ink">
+      <div className="w-full max-w-md st-glass p-7 md:p-9 space-y-6">
         <div className="pb-4 border-b border-ink flex items-center justify-between gap-3">
           <div>
             <img
@@ -44,7 +44,7 @@ export default async function LoginPage() {
           <Link href="/forgot-password" className="underline">
             Mot de passe oublié ?
           </Link>
-          <span className="font-mono-num text-neutral-500">AFRICA/DAKAR</span>
+          <span className="font-mono-num text-neutral-500">THIÈS · UTC+0</span>
         </div>
       </div>
     </main>

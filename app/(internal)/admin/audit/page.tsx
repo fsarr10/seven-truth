@@ -167,7 +167,7 @@ export default async function AdminAuditPage({
         <table className="st-table">
           <thead>
             <tr>
-              <th>Date (Dakar)</th>
+              <th>Date (Thiès)</th>
               <th>Auteur</th>
               <th>Action</th>
               <th>Module / ID</th>

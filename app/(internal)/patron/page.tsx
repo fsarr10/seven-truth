@@ -137,7 +137,7 @@ export default async function PatronDashboardPage({
             {finance.period.label}
           </h1>
           <p className="font-mono-num text-xs text-neutral-500">
-            Du {finance.period.fromIsoDate} au {finance.period.toIsoDateInclusive} (Africa/Dakar)
+            Du {finance.period.fromIsoDate} au {finance.period.toIsoDateInclusive} (Thiès · UTC+0)
           </p>
         </div>
 

@@ -843,7 +843,12 @@ export function PublicExperience({
         =============================================================== */}
         <section
           id="digital"
-          className="st-section-gap border-b border-neutral-200 relative z-20 bg-paper"
+          className="st-section-gap border-b border-neutral-200 relative z-20"
+          style={{
+            backgroundColor: '#F8F8FA',
+            backgroundImage:
+              'radial-gradient(at 12% 18%, rgba(215, 38, 30, 0.08) 0%, transparent 45%), radial-gradient(at 88% 72%, rgba(17, 17, 17, 0.05) 0%, transparent 45%)',
+          }}
         >
           <div className="st-container space-y-12">
             <div className="space-y-4 max-w-2xl">
