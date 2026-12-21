@@ -125,7 +125,7 @@ export const HERO_CONTENT = {
 };
 
 export const ABOUT_CONTENT = {
-  title: 'Un label culturel et un pôle digital actif depuis le 18 novembre 2019.',
+  title: 'Label, studio et pôle digital à Thiès.',
   paragraph:
     'Fondé en novembre 2019 (anciennement à Sangalkam) et aujourd’hui installé à Thiès, Fahu en face du Footsalle, Seven Truth Entertainment réunit production musicale, réalisation audiovisuelle, résidences d’artistes et l’atelier Seven Truth Digital (sites web, applications mobiles, automatisation, API WhatsApp Business et IA locale).',
 };

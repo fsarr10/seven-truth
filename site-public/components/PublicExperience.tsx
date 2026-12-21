@@ -1073,7 +1073,13 @@ export function PublicExperience({
                     </div>
 
                     <div className="p-6 lg:p-8 grid grid-cols-1 min-[901px]:grid-cols-12 gap-6 items-start">
-                      <div className="min-[901px]:col-span-7 space-y-3">
+                      <div
+                        className={
+                          project.clientQuote
+                            ? 'min-[901px]:col-span-7 space-y-3'
+                            : 'min-[901px]:col-span-12 space-y-3'
+                        }
+                      >
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={`font-mono-num text-xs font-semibold ${
@@ -1108,27 +1114,28 @@ export function PublicExperience({
                         </p>
                       </div>
 
-                      <div
-                        className={`hidden min-[901px]:block min-[901px]:col-span-5 pl-6 border-l ${
-                          isRed ? 'border-white/35' : 'border-neutral-200'
-                        }`}
-                      >
-                        <p
-                          className={`text-sm font-mono-num uppercase mb-2 ${
-                            isRed ? 'text-white/90' : 'text-neutral-500'
+                      {project.clientQuote && (
+                        <div
+                          className={`hidden min-[901px]:block min-[901px]:col-span-5 pl-6 border-l ${
+                            isRed ? 'border-white/35' : 'border-neutral-200'
                           }`}
                         >
-                          Retour client
-                        </p>
-                        <p
-                          className={`text-base ${
-                            isRed ? 'text-white' : 'text-neutral-700'
-                          }`}
-                        >
-                          {project.clientQuote ??
-                            '[Citation client réelle à fournir]'}
-                        </p>
-                      </div>
+                          <p
+                            className={`text-sm font-mono-num uppercase mb-2 ${
+                              isRed ? 'text-white/90' : 'text-neutral-500'
+                            }`}
+                          >
+                            Retour client
+                          </p>
+                          <p
+                            className={`text-base ${
+                              isRed ? 'text-white' : 'text-neutral-700'
+                            }`}
+                          >
+                            {project.clientQuote}
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </article>
                 );
