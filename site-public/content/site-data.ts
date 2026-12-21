@@ -77,10 +77,10 @@ export const SITE_META = {
   city: 'Thiès',
   country: 'Sénégal',
   url: process.env.NEXT_PUBLIC_SITE_URL || 'https://seventruth.sn',
-  addressDisplay: '[Adresse exacte à Thiès à fournir]',
-  phoneDisplay: '[Numéro à fournir]',
-  whatsappValidated: false, // Activated only once official number is validated by management
-  whatsappE164: '',
+  addressDisplay: 'Thiès, Fahu, en face du Footsalle',
+  phoneDisplay: '+221 76 589 31 28',
+  whatsappValidated: true,
+  whatsappE164: '221765893128',
   email: 'contact@seventruth.sn',
   hoursDisplay: 'Lundi au samedi, de 10h00 à 19h00 (fermé le dimanche)',
   socials: [

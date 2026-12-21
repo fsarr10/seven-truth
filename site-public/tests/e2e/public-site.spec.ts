@@ -124,8 +124,11 @@ test.describe.serial('Seven Truth Public Site — Editorial Red & White + 3D Scr
     await faq2.click();
     await expect(faq2).toHaveAttribute('aria-expanded', 'true');
 
-    // 8. WhatsApp button is disabled until official number is validated
-    await expect(page.getByTestId('whatsapp-cta-btn')).toBeDisabled();
+    // 8. WhatsApp button is active with official number
+    await expect(page.getByTestId('whatsapp-cta-btn')).toHaveAttribute(
+      'href',
+      'https://wa.me/221765893128'
+    );
 
     // 9. Contact form submission with explicit consent
     await page.locator('#ct-name').fill('Aminata Ndiaye');

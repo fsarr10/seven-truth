@@ -1444,15 +1444,28 @@ export function PublicExperience({
                         : 'Bouton désactivé tant que le numéro officiel n’est pas validé.'}
                     </div>
                   </div>
-                  <GlassButton
-                    type="button"
-                    disabled={!SITE_META.whatsappValidated}
-                    testId="whatsapp-cta-btn"
-                    variant="white"
-                    className="shrink-0"
-                  >
-                    Écrire sur WhatsApp
-                  </GlassButton>
+                  {SITE_META.whatsappValidated && SITE_META.whatsappE164 ? (
+                    <GlassButton
+                      href={`https://wa.me/${SITE_META.whatsappE164}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      testId="whatsapp-cta-btn"
+                      variant="white"
+                      className="shrink-0"
+                    >
+                      Écrire sur WhatsApp
+                    </GlassButton>
+                  ) : (
+                    <GlassButton
+                      type="button"
+                      disabled
+                      testId="whatsapp-cta-btn"
+                      variant="white"
+                      className="shrink-0"
+                    >
+                      Écrire sur WhatsApp
+                    </GlassButton>
+                  )}
                 </div>
 
                 {initialContactSent && !contactConfirmed && (
