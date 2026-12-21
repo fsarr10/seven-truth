@@ -1032,7 +1032,9 @@ export function PublicExperience({
                   Réalisations sélectionnées
                 </h2>
               </div>
-              <span className="st-placeholder-tag">[Projets à fournir]</span>
+              <span className="font-mono-num text-xs text-neutral-500 uppercase">
+                Productions &amp; programmes
+              </span>
             </div>
 
             <div className="space-y-8">
@@ -1068,9 +1070,6 @@ export function PublicExperience({
                           className="w-full h-full border-0"
                         />
                       )}
-                      <span className="st-placeholder-tag absolute top-4 left-4">
-                        {project.imagePlaceholderLabel}
-                      </span>
                     </div>
 
                     <div className="p-6 lg:p-8 grid grid-cols-1 min-[901px]:grid-cols-12 gap-6 items-start">

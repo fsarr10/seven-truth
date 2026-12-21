@@ -84,9 +84,21 @@ export const SITE_META = {
   email: 'contact@seventruth.sn',
   hoursDisplay: 'Lundi au samedi, de 10h00 à 19h00 (fermé le dimanche)',
   socials: [
-    { label: 'TikTok', href: 'https://www.tiktok.com', handle: '@seventruth' },
-    { label: 'YouTube', href: 'https://www.youtube.com', handle: 'Seven Truth' },
-    { label: 'Instagram', href: 'https://www.instagram.com', handle: '@seventruth.sn' },
+    {
+      label: 'Facebook',
+      href: 'https://www.facebook.com/SevenTruthEntertainment',
+      handle: 'SevenTruthEntertainment',
+    },
+    {
+      label: 'Instagram',
+      href: 'https://www.instagram.com/seventruthentertainment',
+      handle: '@seventruthentertainment',
+    },
+    {
+      label: 'YouTube',
+      href: 'https://www.youtube.com/@SevenTruthEntertainment',
+      handle: '@SevenTruthEntertainment',
+    },
   ],
 };
 
@@ -100,22 +112,22 @@ export const NAV_LINKS = [
 ];
 
 export const HERO_CONTENT = {
-  badge: 'Studio média, label et pôle tech à Thiès',
+  badge: 'Seven Truth Entertainment · Actif depuis 2019 à Thiès',
   titleLine1: 'Son, image et',
   titleLine2: 'solutions digitales.',
   intro:
-    'Seven Truth réunit un studio de production audiovisuelle, un label créatif et un pôle technique (Seven Truth Digital) pour concevoir vos contenus, sites web, applications mobiles et outils métiers.',
+    'Entreprise culturelle, label musical et pôle tech (Seven Truth Digital) basé à Thiès (Fahu, en face du Footsalle). Production musicale, audiovisuelle, résidences d’artistes, sites web, applications mobiles et IA locale.',
   primaryCta: 'Discutons de votre projet',
   secondaryCta: 'Découvrir le pôle tech',
-  mediaLabel: '[Vidéo hero à fournir]',
+  mediaLabel: 'Seven Truth · Thiès, Fahu',
   mediaFallbackImage: '/images/room-plateau-podcast.webp',
   mediaFallbackAlt: 'Plateau vidéo et studio de production Seven Truth à Thiès',
 };
 
 export const ABOUT_CONTENT = {
-  title: 'Un studio créatif et un atelier digital sous un même toit à Thiès.',
+  title: 'Un label culturel et un pôle digital actif depuis le 18 novembre 2019.',
   paragraph:
-    'Nous accompagnons les artistes, marques et entreprises sur toute la chaîne : enregistrement en studio son, tournage vidéo, montage et infographie, mais aussi développement de sites web, applications mobiles, automatisation, WhatsApp Business et IA locale pour les équipes.',
+    'Fondé en novembre 2019 (anciennement à Sangalkam) et aujourd’hui installé à Thiès, Fahu en face du Footsalle, Seven Truth Entertainment réunit production musicale, réalisation audiovisuelle, résidences d’artistes et l’atelier Seven Truth Digital (sites web, applications mobiles, automatisation, API WhatsApp Business et IA locale).',
 };
 
 export const ABOUT_STRIP_IMAGES: StripImageItem[] = [
@@ -132,12 +144,6 @@ export const ABOUT_STRIP_IMAGES: StripImageItem[] = [
     photoAlt: 'Salle de tournage et prise de vue Seven Truth',
   },
   {
-    id: 'strip-equipe',
-    label: '[Photo à fournir : Équipe au travail]',
-    photoUrl: null,
-    photoAlt: '',
-  },
-  {
     id: 'strip-materiel',
     label: 'Parc matériel cinéma et son',
     photoUrl: '/images/gear-cinema-pack.webp',
@@ -152,10 +158,10 @@ export const ABOUT_STRIP_IMAGES: StripImageItem[] = [
 ];
 
 export const METRICS_TILES: MetricTileItem[] = [
-  { id: 'projects', label: 'Projets réalisés', value: null },
-  { id: 'experience', label: "Années d'expérience", value: null },
-  { id: 'team', label: "Membres de l'équipe", value: null },
-  { id: 'shoots', label: 'Tournages', value: null },
+  { id: 'projects', label: 'Actif depuis', value: 2019 },
+  { id: 'experience', label: "Années d'activité", value: 7, suffix: '+' },
+  { id: 'team', label: 'Équipe créative & tech', value: 7 },
+  { id: 'shoots', label: 'Espaces de production', value: 3 },
 ];
 
 export const SERVICES_DATA: ServiceItem[] = [
@@ -195,9 +201,9 @@ export const SERVICES_DATA: ServiceItem[] = [
     title: 'Infographie et identité visuelle',
     summary:
       'Conception de pochettes musicales, affiches, miniatures et chartes graphiques cohérentes pour les artistes et entreprises. Chaque visuel est pensé pour rester lisible sur mobile comme en grand format.',
-    imageUrl: null,
-    imageAlt: '',
-    imagePlaceholderLabel: '[Photo à fournir : Infographie et identité visuelle]',
+    imageUrl: '/images/gear-cinema-pack.webp',
+    imageAlt: 'Identité visuelle et direction artistique Seven Truth',
+    imagePlaceholderLabel: 'Identité visuelle Seven Truth',
   },
   {
     id: 'web-mobile-ia',
@@ -216,43 +222,43 @@ export const PROJECTS_STACK: ProjectCardItem[] = [
     id: 'projet-1',
     number: '01',
     variant: 'white',
-    title: '[Projet à fournir : Titre production 01]',
+    title: 'Sénégal Hit : résidence et incubation musicale',
     summary:
-      'Emplacement réservé pour un projet réel validé par Seven Truth (contexte client, format tourné et livrable final).',
-    tags: ['[Tag à fournir]', '[Format à fournir]'],
+      'Programme de résidence artistique et d’incubation musicale lancé par Seven Truth Entertainment pour repérer, encadrer en studio et accompagner de jeunes talents venus des différentes régions du Sénégal.',
+    tags: ['Label musical', 'Résidence', 'Studio son'],
     clientQuote: null,
     clientAuthor: null,
-    imageUrl: '/images/room-plateau-podcast.webp',
-    imageAlt: 'Aperçu visuel plateau Seven Truth en attente du projet officiel',
-    imagePlaceholderLabel: '[Projet à fournir]',
+    imageUrl: '/images/room-studio-son.webp',
+    imageAlt: 'Studio son Seven Truth pour les résidences musicales',
+    imagePlaceholderLabel: 'Sénégal Hit · Studio Seven Truth',
   },
   {
     id: 'projet-2',
     number: '02',
     variant: 'red',
-    title: '[Projet à fournir : Titre production 02]',
+    title: 'Car Rapide Bi : web-série et fiction sénégalaise',
     summary:
-      'Emplacement réservé pour un clip, une campagne ou une émission réalisée au studio de Thiès avec notre équipe.',
-    tags: ['[Tag à fournir]', '[Format à fournir]'],
+      'Série web thématique produite par Seven Truth Entertainment, mettant en scène des situations du quotidien autour du car rapide traditionnel sénégalais avec écriture, tournage multi-caméras et montage interne.',
+    tags: ['Web-série', 'Audiovisuel', 'Fiction'],
     clientQuote: null,
     clientAuthor: null,
-    imageUrl: '/images/room-studio-son.webp',
-    imageAlt: 'Aperçu visuel studio son Seven Truth en attente du projet officiel',
-    imagePlaceholderLabel: '[Projet à fournir]',
+    imageUrl: '/images/room-salle-shooting.webp',
+    imageAlt: 'Tournage audiovisuel Seven Truth Entertainment',
+    imagePlaceholderLabel: 'Car Rapide Bi · Production',
   },
   {
     id: 'projet-3',
     number: '03',
     variant: 'white',
-    title: '[Projet à fournir : Titre production 03]',
+    title: '7 Actu, Anti Stress & documentaires de terroir',
     summary:
-      'Emplacement réservé pour un projet média ou digital validé par Seven Truth (contexte client, format réalisé et livrable final).',
-    tags: ['[Tag à fournir]', '[Format à fournir]'],
+      'Émissions d’actualité culturelle, talk-shows de société et reportages documentaires (dont Ndiakhirate, un village et des histoires) diffusés sur la chaîne officielle @SevenTruthEntertainment.',
+    tags: ['Émissions TV/Web', 'Documentaire', 'YouTube'],
     clientQuote: null,
     clientAuthor: null,
-    imageUrl: '/images/room-salle-shooting.webp',
-    imageAlt: 'Aperçu visuel salle shooting Seven Truth en attente du projet officiel',
-    imagePlaceholderLabel: '[Projet à fournir]',
+    imageUrl: '/images/room-plateau-podcast.webp',
+    imageAlt: 'Plateau TV et podcast Seven Truth Entertainment',
+    imagePlaceholderLabel: 'Chaîne @SevenTruthEntertainment',
   },
 ];
 
@@ -303,31 +309,31 @@ export const FAQ_ITEMS: FaqEntry[] = [
     id: 'delais',
     question: 'Quels sont les délais de tournage et de livraison ?',
     answer:
-      '[Réponse à valider avant mise en ligne] Les délais varient selon le format (prise de son simple, montage vidéo ou identité visuelle) et sont précisés dès l’échange initial.',
+      'Les délais dépendent du format demandé (prise de son, captation plateau, montage vidéo, identité visuelle ou développement web/mobile) et sont fixés clairement dès le premier échange.',
   },
   {
     id: 'deplacement',
     question: 'L’équipe se déplace-t-elle sur site hors de Thiès ?',
     answer:
-      '[Réponse à valider avant mise en ligne] Nous intervenons à Thiès et sur demande dans les autres villes du Sénégal selon le matériel requis et le calendrier.',
+      'Nos studios sont basés à Thiès (Fahu, en face du Footsalle) et nos équipes interviennent aussi sur site partout au Sénégal selon le matériel requis et le planning.',
   },
   {
     id: 'technicien',
     question: 'Peut-on louer le matériel avec ou sans technicien ?',
     answer:
-      '[Réponse à valider avant mise en ligne] Le matériel peut être loué seul après vérification d’identité et caution, ou accompagné d’un technicien Seven Truth.',
+      'Oui. Le matériel peut être loué seul après vérification d’identité et dépôt de caution, ou accompagné d’un technicien Seven Truth.',
   },
   {
     id: 'paiement',
     question: 'Quels moyens de paiement acceptez-vous ?',
     answer:
-      '[Réponse à valider avant mise en ligne] Les règlements s’effectuent par Wave, Orange Money ou en espèces au studio, avec reçu nominatif.',
+      'Nous acceptons les paiements par Wave, Orange Money et en espèces au studio, avec référence de transaction et reçu nominatif.',
   },
   {
     id: 'droits-image',
     question: 'Comment sont gérés les droits d’image et les fichiers sources ?',
     answer:
-      '[Réponse à valider avant mise en ligne] Les conditions d’utilisation, de diffusion et de remise des rushs sont définies clairement avant le démarrage du projet.',
+      'Les conditions d’utilisation, de diffusion et de remise des fichiers finaux ou des rushs sont définies ensemble avant le démarrage de chaque prestation.',
   },
 ];
 

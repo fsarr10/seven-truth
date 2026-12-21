@@ -73,7 +73,7 @@ test.describe.serial('Seven Truth Public Site — Editorial Red & White + 3D Scr
     // 1. Single H1, immediate visibility, badge & CTA
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(
-      page.getByText('Studio média, label et pôle tech à Thiès')
+      page.getByText('Seven Truth Entertainment · Actif depuis 2019 à Thiès')
     ).toBeVisible();
     await expect(page.getByTestId('hero-contact-cta')).toBeVisible();
 
@@ -83,10 +83,8 @@ test.describe.serial('Seven Truth Public Site — Editorial Red & White + 3D Scr
     expect(bodyText).not.toContain('--');
     expect(bodyText).not.toMatch(/\d+\s*FCFA/);
 
-    // 3. Metrics tiles show [À FOURNIR]
-    await expect(page.getByTestId('metric-tile-projects')).toContainText(
-      '[À FOURNIR]'
-    );
+    // 3. Metrics tiles show real Seven Truth Entertainment figures
+    await expect(page.getByTestId('metric-tile-projects')).toContainText('2019');
 
     // 4. Services accordion switches active service
     const secondService = page.getByRole('button', {
