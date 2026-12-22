@@ -115,6 +115,15 @@ body {
   }
 }
 
+.st-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.st-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Liquid Glass WebGL2 host rules */
 @layer components {
   :where([data-glass-host]) {
@@ -185,8 +194,15 @@ html.lenis body {
   }
 
   .st-section-gap {
-    padding-top: 72px;
-    padding-bottom: 72px;
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+
+  @media (min-width: 768px) {
+    .st-section-gap {
+      padding-top: 72px;
+      padding-bottom: 72px;
+    }
   }
 
   @media (min-width: 1024px) {

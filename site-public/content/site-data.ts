@@ -160,7 +160,7 @@ export const ABOUT_STRIP_IMAGES: StripImageItem[] = [
 export const METRICS_TILES: MetricTileItem[] = [
   { id: 'projects', label: 'Actif depuis', value: 2019 },
   { id: 'experience', label: "Années d'activité", value: 7, suffix: '+' },
-  { id: 'team', label: 'Équipe créative & tech', value: 7 },
+  { id: 'poles', label: 'Pôles média & digital', value: 2 },
   { id: 'shoots', label: 'Espaces de production', value: 3 },
 ];
 

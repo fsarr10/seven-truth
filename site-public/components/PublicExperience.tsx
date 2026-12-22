@@ -8,6 +8,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUpRight,
   Bot,
+  ChevronLeft,
+  ChevronRight,
   Globe,
   Menu,
   MessageSquare,
@@ -142,6 +144,135 @@ function MetricCounter({
       {displayValue}
       {suffix}
     </span>
+  );
+}
+
+function StudioRoomsStrip({ reducedMotion }: { reducedMotion: boolean }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const pausedUntilRef = useRef<number>(0);
+  const hoveringRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (!hoveringRef.current && now > pausedUntilRef.current) {
+        const half = el.scrollWidth / 2;
+        if (half > 0) {
+          el.scrollLeft += dt * 44;
+          if (el.scrollLeft >= half) {
+            el.scrollLeft -= half;
+          }
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [reducedMotion]);
+
+  const scrollByCard = (dir: -1 | 1) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    pausedUntilRef.current = performance.now() + 2500;
+    el.scrollBy({
+      left: dir * 280,
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <span className="font-mono-num text-xs text-neutral-500 uppercase tracking-wider">
+          Glisser ou faire défiler · 01 à 0{ABOUT_STRIP_IMAGES.length}
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="Espace précédent"
+            onClick={() => scrollByCard(-1)}
+            className="w-11 h-11 rounded-full border border-neutral-300 bg-white text-ink inline-flex items-center justify-center cursor-pointer transition-colors hover:border-vermilion hover:text-vermilion active:scale-95"
+          >
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Espace suivant"
+            onClick={() => scrollByCard(1)}
+            className="w-11 h-11 rounded-full border border-neutral-300 bg-white text-ink inline-flex items-center justify-center cursor-pointer transition-colors hover:border-vermilion hover:text-vermilion active:scale-95"
+          >
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        ref={scrollerRef}
+        onTouchStart={() => {
+          pausedUntilRef.current = performance.now() + 4000;
+        }}
+        onTouchEnd={() => {
+          pausedUntilRef.current = performance.now() + 1800;
+        }}
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') hoveringRef.current = true;
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse') hoveringRef.current = false;
+        }}
+        className="w-full overflow-x-auto st-no-scrollbar"
+        style={{ WebkitOverflowScrolling: 'touch' }}
+        aria-label="Aperçu des espaces et de l'équipement Seven Truth"
+      >
+        <div className="flex w-max gap-5 py-1">
+          {[...ABOUT_STRIP_IMAGES, ...ABOUT_STRIP_IMAGES].map((item, idx) => {
+            const displayNum = `0${(idx % ABOUT_STRIP_IMAGES.length) + 1}`;
+            return (
+              <div
+                key={`${item.id}-${idx}`}
+                className="shrink-0 w-[250px] sm:w-[320px] lg:w-[360px] group"
+              >
+                <div className="relative rounded-[14px] overflow-hidden border border-neutral-200 aspect-[4/3] bg-neutral-100 transition-transform duration-300 group-hover:-translate-y-1 active:scale-[0.98]">
+                  {item.photoUrl ? (
+                    <Image
+                      src={item.photoUrl}
+                      alt={
+                        idx >= ABOUT_STRIP_IMAGES.length ? '' : item.photoAlt
+                      }
+                      width={720}
+                      height={540}
+                      sizes="(max-width: 640px) 250px, 360px"
+                      className="w-full h-full object-cover block transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <MissingPhotoBlock
+                      label={item.label}
+                      className="w-full h-full border-0"
+                    />
+                  )}
+                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-[10px] bg-ink/80 text-white font-mono-num text-[11px] backdrop-blur-sm">
+                    {displayNum}
+                  </span>
+                </div>
+                <p className="mt-2.5 text-sm font-medium text-neutral-700 truncate">
+                  {item.label}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -644,7 +775,7 @@ export function PublicExperience({
         =============================================================== */}
         <section
           ref={aboutSectionRef}
-          id="equipe"
+          id="studio"
           className="st-section-gap border-b border-neutral-200 relative z-20 bg-paper/95"
         >
           <div className="st-container space-y-12">
@@ -661,53 +792,7 @@ export function PublicExperience({
               </div>
             </div>
 
-            {/* Slowly scrolling image strip (pauses cleanly on hover) */}
-            <div
-              className="st-marquee-wrapper overflow-hidden"
-              aria-label="Aperçu des espaces et de l'équipement Seven Truth"
-            >
-              <div className="st-marquee-track-left gap-5">
-                {[...ABOUT_STRIP_IMAGES, ...ABOUT_STRIP_IMAGES].map(
-                  (item, idx) => {
-                    const displayNum = `0${(idx % ABOUT_STRIP_IMAGES.length) + 1}`;
-                    return (
-                      <div
-                        key={`${item.id}-${idx}`}
-                        className="shrink-0 w-[260px] sm:w-[320px] lg:w-[360px] group"
-                      >
-                        <div className="relative rounded-[14px] overflow-hidden border border-neutral-200 aspect-[4/3] bg-neutral-100 transition-transform duration-300 group-hover:-translate-y-1 active:scale-[0.98]">
-                          {item.photoUrl ? (
-                            <Image
-                              src={item.photoUrl}
-                              alt={
-                                idx >= ABOUT_STRIP_IMAGES.length
-                                  ? ''
-                                  : item.photoAlt
-                              }
-                              width={720}
-                              height={540}
-                              sizes="(max-width: 640px) 260px, 360px"
-                              className="w-full h-full object-cover block transition-transform duration-500 group-hover:scale-105"
-                            />
-                          ) : (
-                            <MissingPhotoBlock
-                              label={item.label}
-                              className="w-full h-full border-0"
-                            />
-                          )}
-                          <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-[10px] bg-ink/80 text-white font-mono-num text-[11px] backdrop-blur-sm">
-                            {displayNum}
-                          </span>
-                        </div>
-                        <p className="mt-2.5 text-sm font-medium text-neutral-700 truncate">
-                          {item.label}
-                        </p>
-                      </div>
-                    );
-                  }
-                )}
-              </div>
-            </div>
+            <StudioRoomsStrip reducedMotion={prefersReducedMotion} />
           </div>
         </section>
 

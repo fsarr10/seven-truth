@@ -280,9 +280,9 @@ export function AppShell({
           {/* ===============================================================
               MAIN CONTENT AREA (centered max-w 1440px)
           =============================================================== */}
-          <div className="flex-1 min-w-0 sm:pl-[92px] lg:pl-[264px] pb-24 sm:pb-8">
+          <div className="flex-1 min-w-0 sm:pl-[92px] lg:pl-[264px] pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-8">
             {/* Mobile top compact header (<= 639px) */}
-            <header className="sm:hidden sticky top-0 z-20 st-glass mx-3 mt-3 px-4 h-14 flex items-center justify-between">
+            <header className="sm:hidden sticky top-2 z-30 st-glass mx-3 mt-2 px-4 h-14 flex items-center justify-between">
               <Link href="/dashboard" aria-label={companyName}>
                 <img
                   src="/images/seven-truth-logo.png"
@@ -305,7 +305,7 @@ export function AppShell({
           =============================================================== */}
           <nav
             aria-label="Navigation mobile"
-            className="sm:hidden fixed bottom-2 inset-x-2 z-30 st-glass px-1.5 py-1.5"
+            className="sm:hidden fixed bottom-2 inset-x-2 z-30 st-glass px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))]"
           >
             <div className="grid grid-cols-6 gap-1">
               {mobilePrimaryItems.map((item) => {
@@ -316,7 +316,8 @@ export function AppShell({
                     key={item.href}
                     href={item.href}
                     aria-label={item.label}
-                    className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-[12px] text-[10px] font-medium no-underline min-h-[44px] ${
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex flex-col items-center justify-center py-1.5 px-1 rounded-[12px] text-[10px] font-medium no-underline min-h-[44px] transition-transform duration-150 active:scale-95 ${
                       active
                         ? 'bg-violet text-white font-semibold'
                         : 'text-neutral-500'
@@ -357,9 +358,12 @@ export function AppShell({
               role="dialog"
               aria-modal="true"
               aria-label="Menu complet"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) setMobileMoreOpen(false);
+              }}
               className="sm:hidden fixed inset-0 z-50 bg-ink/50 flex items-end"
             >
-              <div className="w-full bg-white rounded-t-[18px] p-5 space-y-4 border-t border-neutral-200">
+              <div className="w-full max-h-[82vh] overflow-y-auto bg-white rounded-t-[18px] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4 border-t border-neutral-200">
                 <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
                   <div>
                     <div className="text-sm font-semibold text-ink">

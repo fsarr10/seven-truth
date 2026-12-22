@@ -138,7 +138,8 @@ export function LiquidGlassProvider({
     if (!state || !canvas) return;
 
     const { gl, prog } = state;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr =
+      window.innerWidth < 768 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     const cw = canvas.clientWidth || window.innerWidth;
     const ch = canvas.clientHeight || window.innerHeight;
     const w = Math.max(1, Math.round(cw * dpr));
