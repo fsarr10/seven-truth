@@ -112,7 +112,7 @@ export const NAV_LINKS = [
 ];
 
 export const HERO_CONTENT = {
-  badge: 'Seven Truth Entertainment · Actif depuis 2019 à Thiès',
+  badge: 'Seven Truth Entertainment · Thiès',
   titleLine1: 'Son, image et',
   titleLine2: 'solutions digitales.',
   intro:

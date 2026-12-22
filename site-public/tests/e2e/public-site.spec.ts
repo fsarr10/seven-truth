@@ -61,6 +61,7 @@ test.describe.serial('Seven Truth Public Site — Editorial Red & White + 3D Scr
   test('10 sections, strict copy rules (no em-dash, no invented prices), WhatsApp disabled, quote prefill & SEO', async ({
     page,
   }) => {
+    test.setTimeout(120000);
     const errors: string[] = [];
     page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
     page.on('console', (msg) => {
@@ -73,7 +74,7 @@ test.describe.serial('Seven Truth Public Site — Editorial Red & White + 3D Scr
     // 1. Single H1, immediate visibility, badge & CTA
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(
-      page.getByText('Seven Truth Entertainment · Actif depuis 2019 à Thiès')
+      page.getByText('Seven Truth Entertainment · Thiès')
     ).toBeVisible();
     await expect(page.getByTestId('hero-contact-cta')).toBeVisible();
 

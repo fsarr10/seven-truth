@@ -151,12 +151,15 @@ function StudioRoomsStrip({ reducedMotion }: { reducedMotion: boolean }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const pausedUntilRef = useRef<number>(0);
   const hoveringRef = useRef<boolean>(false);
+  const posRef = useRef<number>(0);
+  const wasPausedRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (reducedMotion) return;
     const el = scrollerRef.current;
     if (!el) return;
 
+    posRef.current = el.scrollLeft;
     let rafId = 0;
     let lastTime = performance.now();
 
@@ -164,13 +167,21 @@ function StudioRoomsStrip({ reducedMotion }: { reducedMotion: boolean }) {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
-      if (!hoveringRef.current && now > pausedUntilRef.current) {
+      const isPaused = hoveringRef.current || now <= pausedUntilRef.current;
+      if (isPaused) {
+        wasPausedRef.current = true;
+      } else {
+        if (wasPausedRef.current) {
+          posRef.current = el.scrollLeft;
+          wasPausedRef.current = false;
+        }
         const half = el.scrollWidth / 2;
         if (half > 0) {
-          el.scrollLeft += dt * 44;
-          if (el.scrollLeft >= half) {
-            el.scrollLeft -= half;
+          posRef.current += dt * 52;
+          if (posRef.current >= half) {
+            posRef.current -= half;
           }
+          el.scrollLeft = posRef.current;
         }
       }
       rafId = requestAnimationFrame(step);
