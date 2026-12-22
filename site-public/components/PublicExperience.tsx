@@ -1101,6 +1101,7 @@ export function PublicExperience({
                       width={520}
                       height={1100}
                       sizes="260px"
+                      loading="eager"
                       className="w-full h-full object-cover object-top block"
                     />
                   </div>
@@ -1396,9 +1397,6 @@ export function PublicExperience({
                         className="w-full h-52 lg:h-full border-0"
                       />
                     )}
-                    <span className="st-placeholder-tag absolute top-3 left-3">
-                      {item.placeholderLabel}
-                    </span>
                   </div>
 
                   <div className="lg:col-span-7 p-6 flex flex-col justify-between gap-5">
@@ -1444,7 +1442,7 @@ export function PublicExperience({
                   Avant de démarrer
                 </h2>
                 <p className="text-base text-neutral-700">
-                  Les réponses officielles sont en cours de validation par l’équipe Seven Truth.
+                  Réponses aux questions les plus fréquentes avant de réserver un studio, louer du matériel ou lancer un projet digital.
                 </p>
                 <GlassButton href="#contact" variant="red">
                   Discutons de votre projet

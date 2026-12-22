@@ -305,9 +305,9 @@ export function AppShell({
           =============================================================== */}
           <nav
             aria-label="Navigation mobile"
-            className="sm:hidden fixed bottom-2 inset-x-2 z-30 st-glass px-1.5 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))]"
+            className="sm:hidden fixed bottom-2 inset-x-2 z-30 st-glass px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))]"
           >
-            <div className="grid grid-cols-6 gap-1">
+            <div className="grid grid-cols-6 gap-2">
               {mobilePrimaryItems.map((item) => {
                 const active = isActive(item.href);
                 const Icon = item.icon;

@@ -65,6 +65,20 @@ body {
   outline-offset: 2px;
 }
 
+::selection {
+  background: #D7261E;
+  color: #FFFFFF;
+}
+
+html {
+  scrollbar-color: #D7261E #F5F5F7;
+  scrollbar-width: thin;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
 /* Liquid Glass WebGL2 host rules */
 @layer components {
   :where([data-glass-host]) {

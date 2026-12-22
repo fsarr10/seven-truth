@@ -52,6 +52,20 @@ body {
   outline-offset: 2px;
 }
 
+::selection {
+  background: #D7261E;
+  color: #FFFFFF;
+}
+
+html {
+  scrollbar-color: #D7261E #FFFFFF;
+  scrollbar-width: thin;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
 @keyframes st-marquee-left {
   0% {
     transform: translate3d(0, 0, 0);
